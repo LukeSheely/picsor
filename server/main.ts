@@ -11,7 +11,7 @@ const demo = process.argv.includes('--demo');
 const temporary = demo ? mkdtempSync(join(tmpdir(), 'picsor-demo-')) : undefined;
 const folders = temporary ? { data: join(temporary, 'data'), inbox: join(temporary, 'inbox') } : defaultFolders();
 
-const app = await startApp({ folders, port: demo ? 4748 : 4747, demo }).catch((error: NodeJS.ErrnoException) => {
+const app = await startApp({ folders, port: demo ? Number(process.env.PICSOR_DEMO_PORT ?? 4748) : 4747, demo }).catch((error: NodeJS.ErrnoException) => {
   if (error.code !== 'EADDRINUSE') throw error;
   console.error('PicsOr is already running.');
   process.exit(1);

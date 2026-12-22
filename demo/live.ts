@@ -20,7 +20,7 @@ import { SITES, SITES_FOLDER } from './sites.ts';
 const count = Math.min(Number(process.argv.slice(2).find((word) => /^\d+$/.test(word)) ?? SITES.length), SITES.length);
 const save = process.argv.includes('--save');
 const root = realpathSync(mkdtempSync(join(tmpdir(), 'picsor-live-')));
-const app = await startApp({ folders: { data: join(root, 'data'), inbox: join(root, 'inbox') }, port: 4748 });
+const app = await startApp({ folders: { data: join(root, 'data'), inbox: join(root, 'inbox') }, port: Number(process.env.PICSOR_DEMO_PORT ?? 4748) });
 
 const projects = await Promise.all(SITES.slice(0, count).map(async (site) => {
   const folder = join(root, site.name);

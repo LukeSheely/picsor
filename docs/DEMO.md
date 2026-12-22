@@ -1,6 +1,8 @@
 # Demo script
 
-About 90 seconds. Record only the browser window. The link in the terminal is a one-time login.
+**To record automatically:** `node demo/record.ts` runs five real pi agents and saves a captioned video in `recordings/`. It needs ffmpeg and uses your pi account. Add `--rehearse` to test it without AI. Videos aren't added to git.
+
+To record it yourself, allow about 90 seconds. Record only the browser window. The link in the terminal is a one-time login.
 
 **Option A, free:** `./demo.sh`. **Option B, live:** `./demo.sh live`, which uses your pi account. For a recording, start live and speed up the wait.
 

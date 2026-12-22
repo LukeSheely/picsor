@@ -2,7 +2,7 @@
 
 About 90 seconds. Record only the browser window. The link in the terminal is a one-time login.
 
-**Option A, free:** `npm run demo`. **Option B, live:** `npm run demo:live`, which uses your pi account. For a recording, start live and speed up the wait.
+**Option A, free:** `./demo.sh`. **Option B, live:** `./demo.sh live`, which uses your pi account. For a recording, start live and speed up the wait.
 
 1. **The wall.** "AI tools say they're done all the time. PicsOr's rule is no picture, not done."
 2. **Working cards (live).** "Five pi agents are each redesigning a different page. PicsOr already took the before pictures."

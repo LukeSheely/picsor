@@ -13,12 +13,20 @@ Every task, folder and picture in this README and the demo is made up.
 You need Node 24.12 or newer.
 
 ```bash
+./demo.sh
+```
+
+This installs what it needs the first time, then opens the wall in your browser. Press Enter for a new login link, or Ctrl+C to stop. `./demo.sh live` runs real pi agents.
+
+On Windows, or to do it by hand:
+
+```bash
 npm install
 npx playwright install chromium --only-shell
 npm run demo
 ```
 
-Open the link it prints. It works once, for 60 seconds. Press Enter for a new one.
+Then open the link it prints. It works once, for 60 seconds.
 
 | Command | What it does |
 | --- | --- |

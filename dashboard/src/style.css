@@ -37,7 +37,8 @@ header { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; pad
 h1 { font-size: 17px; font-weight: 700; }
 nav { display: flex; flex-wrap: wrap; gap: 2px; }
 nav button { color: var(--quiet); }
-nav button[aria-pressed='true'] { color: var(--text); background: var(--card); }
+nav button[aria-pressed='true'], nav button[aria-current] { color: var(--text); background: var(--card); }
+.filters { padding: 0 24px 12px; font-size: 14px; }
 .sample { font-size: 13px; color: var(--needs-picture); border: 1px solid; border-radius: 6px; padding: 2px 8px; }
 .settings-button { margin-left: auto; }
 
@@ -47,7 +48,7 @@ nav button[aria-pressed='true'] { color: var(--text); background: var(--card); }
 .dot.needs_picture { background: var(--needs-picture); }
 .dot.done { background: var(--done); }
 
-main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px; padding: 6px 24px 40px; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px; padding: 2px 24px 40px; }
 article { background: var(--card); border-radius: 8px; overflow: hidden; }
 article.needs_me { box-shadow: 0 0 0 2px var(--needs-me); }
 .frame { position: relative; aspect-ratio: 16 / 10; background: color-mix(in srgb, var(--text) 5%, var(--card)); }
@@ -78,12 +79,19 @@ main .notice { grid-column: 1 / -1; padding: 24px 0; }
 
 dialog { margin: auto; border: 0; border-radius: 10px; color: var(--text); background: var(--card); }
 dialog::backdrop { background: rgb(0 0 0 / 0.65); }
-.settings { width: min(400px, calc(100vw - 32px)); padding: 22px; }
+.settings { width: min(520px, calc(100vw - 32px)); max-height: 90vh; padding: 0 22px 16px; }
+.settings section { padding: 18px 0; border-bottom: 1px solid var(--line); }
 .settings h2 { font-size: 16px; }
 .settings p { color: var(--quiet); margin: 2px 0 8px; }
-.settings label { display: flex; gap: 8px; padding: 4px 0; }
-.settings label + h2 { margin-top: 20px; }
-.row { display: flex; justify-content: space-between; margin-top: 14px; }
+.settings label { display: inline-flex; gap: 7px; margin-right: 22px; }
+.settings form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.settings form input { flex: 1 1 150px; min-width: 0; font: inherit; color: inherit; background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; }
+.settings form p { flex-basis: 100%; color: var(--needs-me); margin: 0; }
+.settings form button { border: 1px solid var(--line); }
+.settings .close { display: block; margin: 14px 0 0 auto; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0; }
+.row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row small { display: block; color: var(--quiet); }
 .danger { color: #fff; background: #c22f2f; padding: 6px 12px; }
 .danger:hover { background: #a52424; }
 .viewer { padding: 0; max-width: 94vw; max-height: 94vh; overflow: hidden; }
@@ -91,3 +99,22 @@ dialog::backdrop { background: rgb(0 0 0 / 0.65); }
 .viewer p { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 10px 0 16px; }
 .viewer span { color: var(--quiet); }
 .viewer button { margin-left: auto; }
+
+.compare { position: absolute; inset: 0; overflow: hidden; }
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.compare .divider { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35); }
+.compare .divider::after { content: ''; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; translate: -50% -50%; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.compare:has(input:focus-visible) { outline: 3px solid var(--working); outline-offset: -3px; }
+.side { position: absolute; left: 10px; bottom: 10px; font-size: 12px; color: #fff; background: rgb(0 0 0 / 0.72); border-radius: 4px; padding: 2px 7px; pointer-events: none; }
+.side.after { left: auto; right: 10px; }
+
+.recap { display: block; padding: 6px 0 40px; }
+.recap h2 { font-size: 20px; padding: 0 24px 14px; }
+.recap .notice { padding: 0 24px; }
+.recap ol { display: flex; gap: 18px; padding: 4px 24px 20px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 24px; }
+.recap li { flex: 0 0 min(620px, 84vw); scroll-snap-align: start; }
+.recap .picture { height: auto; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; }
+.recap h3 { font-size: 16px; font-weight: 600; margin-top: 10px; }
+.recap li p { display: flex; gap: 10px; color: var(--quiet); }
+.recap li .label { margin-left: auto; }

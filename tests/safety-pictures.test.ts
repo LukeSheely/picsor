@@ -78,7 +78,7 @@ describe('Safety 9: harmful visuals are made harmless', () => {
     const attacked = await renderer.render({ kind: 'html', content: attack(tricks) });
     expect(attacked.equals(safe)).toBe(true);
     expect(site.visits()).toBe(before);
-    expect(renderer.escaped).toBe(0);
+    expect(renderer.refused.visuals).toBe(0);
   });
 
   it('SVG: no scripts, web addresses or local files', async () => {
@@ -102,7 +102,7 @@ describe('Safety 9: harmful visuals are made harmless', () => {
     // A blocked image may leave a small "broken image" icon, but never the red file.
     expect(withFile.equals(red)).toBe(false);
     expect(site.visits()).toBe(0);
-    expect(renderer.escaped).toBe(0);
+    expect(renderer.refused.visuals).toBe(0);
   });
 });
 

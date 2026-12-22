@@ -20,6 +20,7 @@ export type Visual = z.infer<typeof visual>;
 export const startMessage = z.strictObject({ title });
 export const piStartMessage = z.strictObject({ title, folder: z.string().min(1).max(500).optional() });
 export const statusMessage = z.strictObject({ taskId: id, status: z.enum(['working', 'needs_me']) });
+export const piStatusMessage = statusMessage.extend({ title: title.optional() });
 export const finishMessage = z.strictObject({ taskId: id, visual: visual.optional() });
 
 // Sent by the dashboard.
@@ -28,4 +29,13 @@ export const cardMessage = z.strictObject({ cardId: id });
 export const pictureMessage = z.strictObject({ pictureId: id });
 export const pinMessage = z.strictObject({ cardId: id, pinned: z.boolean() });
 export const hideTitlesMessage = z.strictObject({ tool: z.enum(TOOLS), hidden: z.boolean() });
+const folder = z.string().trim().min(1).max(500);
+export const ignoreMessage = z.strictObject({ folder, ignored: z.boolean() });
+export const pageMessage = z.strictObject({
+  folder,
+  address: z.url().max(300).refine((text) => {
+    const url = new URL(text);
+    return url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname) && !url.username && !url.password;
+  }).nullable(),
+});
 export const emptyMessage = z.strictObject({});

@@ -37,7 +37,7 @@ describe('Safety 11: Delete everything', () => {
   });
 });
 
-describe('Safety 13: no picture, not done (needs Luke\'s status logic)', () => {
+describe('Safety 13: no picture, not done', () => {
   it('shows Needs picture until a picture is really saved', async () => {
     const app = await testApp({ check: letIn });
     const status = async (): Promise<Status | undefined> => (await app.wall()).cards[0]?.status;

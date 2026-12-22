@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { cardStatus, UNKNOWN_AFTER_MS } from '../server/card-status.ts';
 
-// Luke's part 2. Rules:
+// The rules:
 //   finished with a picture     -> done
 //   finished without a picture  -> needs_picture
 //   needs_me                    -> needs_me, however long ago

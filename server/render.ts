@@ -1,5 +1,5 @@
-import { createServer, type Server } from 'node:net';
 import { chromium, type Browser } from 'playwright';
+import { openGate, type Gate } from './gate.ts';
 import type { ImageType } from './inbox.ts';
 
 export const VISUAL_SIZE = { width: 1200, height: 750 };
@@ -10,21 +10,22 @@ const MAX_WAITING = 20;
 // This address is never contacted. Playwright answers for it below.
 const PAGE = 'http://visual.invalid/';
 
-type Job = { kind: 'svg' | 'html'; content: string } | { kind: 'image'; bytes: Buffer; type: ImageType };
+type Visual = { kind: 'svg' | 'html'; content: string } | { kind: 'image'; bytes: Buffer; type: ImageType };
+type Job = Visual | { kind: 'page'; address: string };
 
 /**
- * Turns untrusted SVG, HTML and image files into clean PNGs, in a fresh browser each time.
+ * Makes every picture, in a fresh browser with no saved sign-ins each time.
  *
- * Four separate locks:
+ * Registered localhost pages run normally, but the gate only lets the browser reach that one address.
+ * SVG, HTML and image files sent by AIs are untrusted, so they get four separate locks:
  *   1. JavaScript is off.
  *   2. A content policy allows only inline styles and embedded (data:) images and fonts.
  *   3. Every request except the page itself is cancelled.
- *   4. The browser's only route out is a local proxy that hangs up on everyone.
+ *   4. The browser's only route out is a local gate that refuses everything.
  */
 export class Renderer {
-  /** connections that got past the first three locks; should always be 0 */
-  escaped = 0;
-  #proxy: Server | undefined;
+  /** requests the gate refused, for the tests; visuals should never get as far as the gate */
+  refused = { visuals: 0, pages: 0 };
   #last: Promise<unknown> = Promise.resolve();
   #waiting = 0;
   #browser: Browser | undefined;
@@ -39,10 +40,24 @@ export class Renderer {
   }
 
   async #run(job: Job): Promise<Buffer> {
+    const gate = await openGate(job.kind === 'page' ? job.address : undefined);
+    try {
+      return await this.#runBehind(gate, job);
+    } finally {
+      this.refused[job.kind === 'page' ? 'pages' : 'visuals'] += gate.refused();
+      gate.close();
+    }
+  }
+
+  async #runBehind(gate: Gate, job: Job): Promise<Buffer> {
     const browser = (this.#browser = await chromium.launch({
       chromiumSandbox: true, // Playwright turns Chromium's own sandbox off unless asked
-      proxy: { server: `http://127.0.0.1:${await this.#proxyPort()}` },
-      args: ['--proxy-bypass-list=<-loopback>', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'],
+      proxy: { server: `http://127.0.0.1:${gate.port}` },
+      args: [
+        '--proxy-bypass-list=<-loopback>', // send localhost through the gate too
+        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+        '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', // WebRTC would otherwise go around the gate
+      ],
       timeout: 15_000,
     }));
     let timer: NodeJS.Timeout | undefined;
@@ -50,7 +65,7 @@ export class Renderer {
       timer = setTimeout(() => reject(new Error('Picture took too long')), TIME_LIMIT_MS);
     });
     try {
-      return await Promise.race([this.#draw(browser, job), timeLimit]);
+      return await Promise.race([job.kind === 'page' ? this.#photograph(browser, job.address) : this.#draw(browser, job), timeLimit]);
     } finally {
       clearTimeout(timer);
       await browser.close();
@@ -58,7 +73,29 @@ export class Renderer {
     }
   }
 
-  async #draw(browser: Browser, job: Job): Promise<Buffer> {
+  async #photograph(browser: Browser, address: string): Promise<Buffer> {
+    const context = await browser.newContext({
+      serviceWorkers: 'block',
+      acceptDownloads: false,
+      viewport: VISUAL_SIZE,
+      deviceScaleFactor: 2,
+    });
+    // A second lock on WebRTC, in case a browser update ignores the setting above.
+    await context.addInitScript(() => {
+      for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection']) {
+        Object.defineProperty(globalThis, name, { value: undefined, writable: false, configurable: false });
+      }
+    });
+    const page = await context.newPage();
+    const response = await page.goto(address, { waitUntil: 'load' });
+    await page.waitForLoadState('networkidle', { timeout: 2_000 }).catch(() => {});
+    const png = await page.screenshot({ type: 'png', animations: 'disabled' });
+    // Checked last, so a page that wanders off while loading is refused too.
+    if (!response?.ok() || new URL(page.url()).origin !== new URL(address).origin) throw new Error('Page refused');
+    return png;
+  }
+
+  async #draw(browser: Browser, job: Visual): Promise<Buffer> {
     const context = await browser.newContext({
       javaScriptEnabled: false,
       serviceWorkers: 'block',
@@ -97,29 +134,12 @@ export class Renderer {
     return image.screenshot({ type: 'png' });
   }
 
-  async #proxyPort(): Promise<number> {
-    if (!this.#proxy) {
-      const proxy = createServer((socket) => {
-        this.escaped += 1;
-        socket.on('error', () => {});
-        socket.destroy();
-      });
-      await new Promise<void>((done, fail) => proxy.once('error', fail).listen(0, '127.0.0.1', done));
-      proxy.unref();
-      this.#proxy = proxy;
-    }
-    const address = this.#proxy.address();
-    if (!address || typeof address === 'string') throw new Error('Proxy is not running');
-    return address.port;
-  }
-
   async close() {
     await this.#browser?.close();
-    this.#proxy?.close();
   }
 }
 
-function toHtml(job: Job): string {
+function toHtml(job: Visual): string {
   if (job.kind === 'html') return job.content;
   const style = '<!doctype html><style>html,body{margin:0;background:#fff}img{display:block}';
   if (job.kind === 'image') return `${style}</style><img src="data:${job.type};base64,${job.bytes.toString('base64')}">`;

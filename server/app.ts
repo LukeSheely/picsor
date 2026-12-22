@@ -57,38 +57,52 @@ export async function startApp(options: Options) {
 
   const changed = () => { for (const watcher of watchers) watcher.write('data: changed\n\n'); };
 
-  /** Turn a visual into a PNG after the sender has had its reply. */
-  async function addVisual(taskId: string, visual: messages.Visual) {
-    try {
-      let png: Buffer;
-      if (visual.kind === 'inbox') {
-        png = await renderer.render({ kind: 'image', ...readInboxImage(store.inbox, visual.name) });
-      } else {
-        png = await renderer.render(visual);
-      }
-      // An AI sent this or chose the file, so it isn't proof of a real result.
-      if (store.addPicture(taskId, 'made_by_ai', png) && visual.kind === 'inbox') removeInboxFile(store.inbox, visual.name);
-    } catch {
-      // The card keeps showing Needs picture. Nothing about the visual is logged.
-    }
+  // Pictures are made after the sender has had its reply, so a slow one never holds up a tool.
+  // If one fails, the card keeps showing Needs picture. Nothing about it is logged.
+
+  async function addResult(taskId: string, visual: messages.Visual | undefined) {
+    const task = store.task(taskId);
+    if (!task) return;
+    const page = task.folder && store.pageFor(task.folder);
+    const captured = page ? await photograph(page) : undefined;
+    if (captured) store.addPicture(taskId, 'captured', captured, { run: task.run });
+    else if (visual) await addVisual(taskId, visual, task.run).catch(() => {});
     changed();
   }
 
+  async function addVisual(taskId: string, visual: messages.Visual, run: number) {
+    const job = visual.kind === 'inbox' ? { kind: 'image' as const, ...readInboxImage(store.inbox, visual.name) } : visual;
+    // An AI sent this or chose the file, so it isn't proof of a real result.
+    const saved = store.addPicture(taskId, 'made_by_ai', await renderer.render(job), { run });
+    if (saved && visual.kind === 'inbox') removeInboxFile(store.inbox, visual.name);
+  }
+
+  async function addBefore(taskId: string, page: string) {
+    const png = await photograph(page);
+    if (png && store.addPicture(taskId, 'captured', png, { before: true })) changed();
+  }
+
+  const photograph = (address: string) => renderer.render({ kind: 'page', address }).catch(() => undefined);
+
   const send = (tool: Tool, path: string, body: unknown): unknown => {
     if (path === '/api/send/start') {
-      const message = tool === 'pi' ? read(messages.piStartMessage, body) : read(messages.startMessage, body);
-      const taskId = store.startTask(tool, message.title, 'folder' in message ? message.folder as string : undefined);
+      const message: { title: string; folder?: string | undefined } = read(tool === 'pi' ? messages.piStartMessage : messages.startMessage, body);
+      const taskId = store.startTask(tool, message.title, message.folder);
+      const page = message.folder && store.pageFor(message.folder);
+      if (page) void addBefore(taskId, page);
       changed();
       return { taskId };
     }
     // The reply is the same whether or not the task exists, so a tool can't probe for others' tasks.
     if (path === '/api/send/status') {
-      const message = read(messages.statusMessage, body);
+      const message: { taskId: string; status: 'working' | 'needs_me'; title?: string | undefined } =
+        read(tool === 'pi' ? messages.piStatusMessage : messages.statusMessage, body);
       store.report(tool, message.taskId, message.status);
+      if (message.title) store.setTitle(tool, message.taskId, message.title);
     } else if (path === '/api/send/finish') {
       const message = read(messages.finishMessage, body);
       const found = store.report(tool, message.taskId, 'finished');
-      if (found && message.visual) void addVisual(message.taskId, message.visual);
+      if (found) void addResult(message.taskId, message.visual);
     } else throw new Refused(404);
     changed();
     return { received: true };
@@ -97,7 +111,7 @@ export async function startApp(options: Options) {
   const wall = (): Wall => ({
     demo: options.demo ?? false,
     now: Date.now(),
-    hiddenTitles: store.hiddenTitles(),
+    settings: store.settings(),
     cards: store.cards(),
   });
 
@@ -110,6 +124,14 @@ export async function startApp(options: Options) {
     else if (path === '/api/settings/hide-titles') {
       const message = read(messages.hideTitlesMessage, body);
       store.hideTitles(message.tool, message.hidden);
+    } else if (path === '/api/settings/ignore') {
+      const message = read(messages.ignoreMessage, body);
+      if (!store.ignore(message.folder, message.ignored)) throw new Refused(400);
+    } else if (path === '/api/settings/page') {
+      const message = read(messages.pageMessage, body);
+      // Photographing PicsOr itself would put the wall inside the wall.
+      if (message.address && Number(new URL(message.address).port) === port) throw new Refused(400);
+      if (!store.registerPage(message.folder, message.address)) throw new Refused(400);
     } else if (path === '/api/delete-everything') {
       read(messages.emptyMessage, body);
       store.deleteEverything();

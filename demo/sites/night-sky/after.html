@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Sky</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f4efe5;
+  --ink: #222238;
+  --muted: #595465;
+  --rule: #c9c0b5;
+  --side: 262px;
+  --sunset: 15.882353%;
+  --dark: 24.607843%;
+  --moonrise: 55.490196%;
+  --sky: linear-gradient(90deg, #503747, #3b2c44 var(--sunset), #222337 var(--dark), #151e32 44%, #141e32 66%, #27354e 83%, #5a4b63 100%);
+  --guides: linear-gradient(90deg,
+    transparent calc(var(--sunset) - 1px), #f0b78c85 calc(var(--sunset) - 1px), #f0b78c85 var(--sunset),
+    transparent var(--sunset), transparent calc(var(--dark) - 1px), #decbe776 calc(var(--dark) - 1px), #decbe776 var(--dark),
+    transparent var(--dark), transparent calc(var(--moonrise) - 1px), #b4ddec85 calc(var(--moonrise) - 1px), #b4ddec85 var(--moonrise), transparent var(--moonrise));
+  --grid: repeating-linear-gradient(90deg, #dde4ff24 0 1px, transparent 1px 11.764706%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.4 system-ui, sans-serif; }
+main { width: min(1320px, calc(100% - 80px)); margin: 30px auto; }
+.masthead { display: flex; align-items: center; gap: 26px; min-height: 122px; padding: 0 0 16px; border-bottom: 1px solid var(--rule); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; }
+h1 { font-size: clamp(54px, 7vw, 88px); line-height: .96; letter-spacing: -.065em; }
+.place { color: var(--muted); margin-top: 10px; font-size: 16px; }
+.orbit { width: 150px; height: 82px; margin-left: auto; color: #7d6b83; flex-shrink: 0; }
+.conditions { padding-left: 24px; border-left: 1px solid var(--rule); min-width: 152px; }
+.conditions p + p { color: var(--muted); margin-top: 4px; }
+.conditions strong { font-weight: 650; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin: 19px 0 10px; }
+h2 { font-size: 29px; letter-spacing: -.035em; }
+.key { display: flex; align-items: center; gap: 17px; color: var(--muted); font-size: 12px; }
+.key span { display: inline-flex; align-items: center; gap: 7px; }
+.key .swatch { width: 17px; border-top: 2px solid #7d6b83; }
+.key .diamond { background: #63536e; width: 7px; height: 7px; transform: rotate(45deg); }
+.timeline { position: relative; isolation: isolate; border-block: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.timeline::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 var(--side); background: var(--sky); }
+.timeline-head, .object { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); }
+.column-head { padding: 0 18px 9px 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 9px; font-size: 12px; color: var(--muted); }
+.column-head > span { font-weight: 650; }
+.times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.scale { position: relative; height: 82px; color: #f5edf4; background: var(--guides); }
+.event { position: absolute; top: 12px; left: calc(var(--at) + 8px); padding: 0 3px; font-size: 12px; line-height: 1.35; white-space: nowrap; color: var(--event); }
+.event b { display: block; font-size: 14px; font-weight: 650; }
+.sunset { --at: var(--sunset); --event: #ffd6b4; left: calc(var(--at) - 8px); transform: translateX(-100%); text-align: right; }
+.dark { --at: var(--dark); --event: #f0def6; }
+.moonrise { --at: var(--moonrise); --event: #c7ecfa; }
+.hours { position: absolute; inset: auto 0 0; height: 26px; border-top: 1px solid #dee3ff36; background: var(--grid); }
+.hours time { position: absolute; top: 4px; left: var(--at); transform: translateX(-50%); font-size: 11px; color: #efeaf3; }
+.hours time:first-child { left: 7px; transform: none; }
+.hours time:nth-last-child(2) { transform: translateX(calc(-100% - 4px)); }
+.hours time:last-child { left: auto; right: 7px; transform: none; }
+.objects { padding: 0; margin: 0; list-style: none; }
+.details { min-height: 81px; padding: 6px 18px 6px 0; display: grid; align-content: center; gap: 2px; border-top: 1px solid var(--rule); }
+.object-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+h3 { font-size: 24px; line-height: 1.08; letter-spacing: -.035em; }
+.kind, .mag { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.mag b { font-weight: 650; color: var(--ink); }
+.times time { font-size: 14px; }
+.times .peak-time { font-weight: 700; }
+.mobile-label { display: none; }
+.track { position: relative; min-height: 76px; color: var(--arc); border-top: 1px solid #dee3ff36; background: var(--guides), var(--grid); }
+.track svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.track path { fill: currentColor; fill-opacity: .15; stroke: currentColor; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.peak { position: absolute; left: var(--peak); top: 23.68421%; width: 8px; height: 8px; background: currentColor; transform: translate(-50%, -50%) rotate(45deg); box-shadow: 0 0 0 2px #1a2235; }
+@media (max-width: 980px) {
+  .hours time:nth-last-child(2) { display: none; }
+}
+@media (max-width: 790px) {
+  main { width: calc(100% - 36px); margin: 20px auto; }
+  .masthead { gap: 12px; min-height: 0; padding-bottom: 15px; }
+  h1 { font-size: clamp(45px, 10vw, 68px); }
+  .place { font-size: 13px; }
+  .orbit { display: none; }
+  .conditions { margin-left: auto; padding-left: 12px; min-width: 0; font-size: 12px; white-space: nowrap; }
+  .section-head { margin-top: 13px; flex-wrap: wrap; gap: 4px 10px; }
+  h2 { font-size: 24px; }
+  .key { gap: 10px; }
+  .timeline-head, .object { display: block; }
+  .timeline::before, .column-head { display: none; }
+  .scale { background: var(--guides), var(--sky); }
+  .object { border-top: 1px solid var(--rule); }
+  .details { min-height: 0; padding: 8px 0; border: 0; }
+  .mobile-label { display: inline; color: var(--muted); font-size: 11px; }
+  .track { min-height: 54px; border: 0; background: var(--guides), var(--grid), var(--sky); }
+}
+@media (max-width: 450px) {
+  .scale { height: 100px; }
+  .sunset { left: calc(var(--at) + 8px); transform: none; text-align: left; }
+  .dark { top: 42px; }
+  .hours time:nth-child(even) { display: none; }
+  .hours time:last-child { display: block; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div>
+      <h1>Night Sky</h1>
+      <p class="place">Tonight in Pine Hollow.</p>
+    </div>
+    <svg class="orbit" viewBox="0 0 150 82" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width=".85">
+        <ellipse cx="75" cy="41" rx="63" ry="17" transform="rotate(-22 75 41)" />
+        <ellipse cx="75" cy="41" rx="46" ry="27" transform="rotate(24 75 41)" stroke-dasharray="2 4" />
+        <circle cx="75" cy="41" r="12" />
+        <path d="M75 23v8m0 20v8M57 41h8m20 0h8" />
+      </g>
+      <circle cx="128" cy="19" r="3" fill="currentColor" />
+      <circle cx="37" cy="62" r="2.5" fill="currentColor" />
+    </svg>
+    <div class="conditions">
+      <p>Cloud <strong>5%</strong></p>
+      <p>Good viewing.</p>
+    </div>
+  </header>
+
+  <section aria-labelledby="timeline-title">
+    <div class="section-head">
+      <h2 id="timeline-title">Visibility timeline</h2>
+      <div class="key"><span><i class="swatch" aria-hidden="true"></i>Above horizon</span><span><i class="diamond" aria-hidden="true"></i>Highest</span></div>
+    </div>
+    <div class="timeline">
+      <div class="timeline-head">
+        <div class="column-head" aria-hidden="true"><span>Object</span><div class="times"><span>Rises</span><span>Highest</span><span>Sets</span></div></div>
+        <div class="scale">
+          <div class="event sunset">Sunset<b>18:42</b></div>
+          <div class="event dark">Fully dark<b>20:11</b></div>
+          <div class="event moonrise">Moonrise<b>01:26 <small>(18% lit)</small></b></div>
+          <div class="hours" aria-label="Timeline hours">
+            <time style="--at:0%">16:00</time><time style="--at:11.764706%">18:00</time><time style="--at:23.529412%">20:00</time><time style="--at:35.294118%">22:00</time><time style="--at:47.058824%">00:00</time><time style="--at:58.823529%">02:00</time><time style="--at:70.588235%">04:00</time><time style="--at:82.352941%">06:00</time><time style="--at:94.117647%">08:00</time><time style="--at:100%">09:00</time>
+          </div>
+        </div>
+      </div>
+      <ul class="objects">
+        <li class="object" style="--arc:#ffda9e; --peak:51.764706%">
+          <div class="details">
+            <div class="object-title"><h3>Jupiter</h3><span class="mag">Magnitude <b>-2.6</b></span></div>
+            <p class="kind">Planet</p>
+            <div class="times"><span><span class="mobile-label">Rises </span><time aria-label="Rises 19:05">19:05</time></span><span><span class="mobile-label">Highest </span><time class="peak-time" aria-label="Highest 00:48">00:48</time></span><span><span class="mobile-label">Sets </span><time aria-label="Sets 06:31">06:31</time></span></div>
+          </div>
+          <div class="track" aria-hidden="true"><svg viewBox="0 0 1020 76" preserveAspectRatio="none"><path d="M185 62 C 270 62 376 18 528 18 S 786 62 871 62" /></svg><i class="peak"></i></div>
+        </li>
+        <li class="object" style="--arc:#f3b7aa; --peak:34.803922%">
+          <div class="details">
+            <div class="object-title"><h3>Saturn</h3><span class="mag">Magnitude <b>0.8</b></span></div>
+            <p class="kind">Planet</p>
+            <div class="times"><span><span class="mobile-label">Rises </span><time aria-label="Rises 17:20">17:20</time></span><span><span class="mobile-label">Highest </span><time class="peak-time" aria-label="Highest 21:55">21:55</time></span><span><span class="mobile-label">Sets </span><time aria-label="Sets 02:30">02:30</time></span></div>
+          </div>
+          <div class="track" aria-hidden="true"><svg viewBox="0 0 1020 76" preserveAspectRatio="none"><path d="M80 62 C 148 62 231 18 355 18 S 562 62 630 62" /></svg><i class="peak"></i></div>
+        </li>
+        <li class="object" style="--arc:#d9bdf5; --peak:36.764706%">
+          <div class="details">
+            <div class="object-title"><h3>Andromeda</h3><span class="mag">Magnitude <b>3.4</b></span></div>
+            <p class="kind">Galaxy</p>
+            <div class="times"><span><span class="mobile-label">Rises </span><time aria-label="Rises 16:10">16:10</time></span><span><span class="mobile-label">Highest </span><time class="peak-time" aria-label="Highest 22:15">22:15</time></span><span><span class="mobile-label">Sets </span><time aria-label="Sets 04:20">04:20</time></span></div>
+          </div>
+          <div class="track" aria-hidden="true"><svg viewBox="0 0 1020 76" preserveAspectRatio="none"><path d="M10 62 C 101 62 211 18 375 18 S 649 62 740 62" /></svg><i class="peak"></i></div>
+        </li>
+        <li class="object" style="--arc:#b8ded0; --peak:53.921569%">
+          <div class="details">
+            <div class="object-title"><h3>Pleiades</h3><span class="mag">Magnitude <b>1.6</b></span></div>
+            <p class="kind">Star cluster</p>
+            <div class="times"><span><span class="mobile-label">Rises </span><time aria-label="Rises 18:30">18:30</time></span><span><span class="mobile-label">Highest </span><time class="peak-time" aria-label="Highest 01:10">01:10</time></span><span><span class="mobile-label">Sets </span><time aria-label="Sets 07:50">07:50</time></span></div>
+          </div>
+          <div class="track" aria-hidden="true"><svg viewBox="0 0 1020 76" preserveAspectRatio="none"><path d="M150 62 C 250 62 370 18 550 18 S 850 62 950 62" /></svg><i class="peak"></i></div>
+        </li>
+        <li class="object" style="--arc:#b8d8ff; --peak:65.196078%">
+          <div class="details">
+            <div class="object-title"><h3>Orion Nebula</h3><span class="mag">Magnitude <b>4.0</b></span></div>
+            <p class="kind">Nebula</p>
+            <div class="times"><span><span class="mobile-label">Rises </span><time aria-label="Rises 21:15">21:15</time></span><span><span class="mobile-label">Highest </span><time class="peak-time" aria-label="Highest 03:05">03:05</time></span><span><span class="mobile-label">Sets </span><time aria-label="Sets 08:55">08:55</time></span></div>
+          </div>
+          <div class="track" aria-hidden="true"><svg viewBox="0 0 1020 76" preserveAspectRatio="none"><path d="M315 62 C 402 62 507 18 665 18 S 928 62 1015 62" /></svg><i class="peak"></i></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+</main>
+</body>
+</html>

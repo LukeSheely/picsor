@@ -6,6 +6,8 @@ export type Label = 'captured' | 'made_by_ai';
 export interface Picture {
   id: string;
   label: Label;
+  /** taken before the work started, so it never counts as the result */
+  before: boolean;
   createdAt: number;
 }
 
@@ -22,9 +24,17 @@ export interface Card {
   pictures: Picture[];
 }
 
+export interface Settings {
+  hiddenTitles: Tool[];
+  /** pi sends nothing from these folders or anything inside them */
+  ignored: string[];
+  /** folder -> the localhost page to photograph for it */
+  pages: Record<string, string>;
+}
+
 export interface Wall {
   demo: boolean;
   now: number;
-  hiddenTitles: Tool[];
+  settings: Settings;
   cards: Card[];
 }

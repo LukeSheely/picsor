@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trail Notes</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f6f1e4;
+  --chart: #f0ebdb;
+  --ink: #242c23;
+  --green: #294735;
+  --muted: #50574a;
+  --rule: #c6bda6;
+  --rust: #793f24;
+}
+* { box-sizing: border-box; }
+body { margin: 0; border-top: 6px solid var(--green); background: var(--paper); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+.sheet { width: min(1096px, calc(100% - 64px)); margin: 0 auto 24px; }
+h1, h2, h3, p, figure, dl, dd { margin: 0; }
+.masthead { display: flex; align-items: center; gap: 8px; min-height: 45px; border-bottom: 1px solid var(--rule); color: var(--green); }
+.masthead h1 { font: bold 19px/1 Georgia, serif; }
+.intro { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; gap: 30px; padding: 15px 0 18px; }
+.intro h2 { color: var(--green); font: 600 clamp(42px, 5.45vw, 76px)/.98 Georgia, serif; letter-spacing: -.055em; }
+.intro p { max-width: 355px; padding: 0 0 2px 17px; border-left: 2px solid var(--rule); color: var(--muted); }
+.profile { border: 1px solid var(--rule); background: var(--chart); }
+figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 19px 2px; }
+figcaption h3, .waypoints h3 { color: var(--green); font: bold 23px/1.1 Georgia, serif; }
+.units { color: var(--muted); font-size: 12px; }
+.profile svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.profile .narrow { display: none; }
+.ground { fill: #f8f3e6; }
+.grid { fill: none; stroke: #6e745e; stroke-opacity: .43; stroke-width: 1; stroke-dasharray: 3 4; }
+.axis { fill: none; stroke: #696e59; stroke-width: 1; }
+.area { fill: #aebc9d; }
+.route { fill: none; stroke: var(--green); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.leaders { fill: none; stroke: #665b43; stroke-width: 1; }
+.points { fill: #f8e7bc; stroke: var(--green); stroke-width: 2; }
+.ticks { fill: #454d3e; font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.places { fill: #27372a; stroke: #f7f1e2; stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; font: bold 16px Georgia, serif; }
+.details { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 30px; margin-top: 17px; }
+.stats { display: grid; grid-template-columns: .82fr 1fr 1.41fr; border-top: 2px solid var(--green); border-bottom: 1px solid var(--rule); padding: 10px 0; }
+.stats > div { padding: 0 13px; border-left: 1px solid var(--rule); }
+.stats > div:first-child { border: 0; padding-left: 0; }
+.stats > div:last-child { padding-right: 0; }
+.stats dt { color: var(--muted); font-size: 12px; }
+.stats dd { color: var(--green); font: bold 29px/1.15 Georgia, serif; white-space: nowrap; }
+.stats dd span { font-size: .66em; }
+.season { margin: 9px 0 11px; color: var(--muted); font-size: 13px; }
+.season strong { color: var(--green); }
+.season span { margin: 0 8px; color: var(--rust); }
+.safety { padding: 9px 13px 10px; border-left: 3px solid #985937; background: #eee3ce; }
+.safety h3 { color: var(--rust); font: bold 17px/1.2 Georgia, serif; margin-bottom: 3px; }
+.safety p { font-size: 14px; }
+.waypoints { border-top: 2px solid var(--green); padding-top: 8px; }
+.waypoints h3 { font-size: 20px; margin-bottom: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.22; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--rule); padding: 4px 8px 4px 0; text-align: left; }
+th { color: var(--muted); }
+td:nth-child(-n+2) { white-space: nowrap; }
+@media (max-width: 860px) {
+  .sheet { width: calc(100% - 40px); }
+  .intro, .details { gap: 20px; }
+  .stats dd { font-size: 24px; }
+  .wide .ticks { font-size: 15px; }
+  .wide .places { font-size: 18px; }
+}
+@media (max-width: 720px) {
+  .sheet { width: min(460px, calc(100% - 28px)); }
+  .intro { grid-template-columns: 1fr; gap: 11px; padding: 15px 0; }
+  .intro h2 { font-size: clamp(35px, 9vw, 54px); }
+  .intro p { padding-left: 10px; font-size: 14px; }
+  figcaption { padding: 9px 9px 0; }
+  figcaption h3 { font-size: 19px; }
+  .units { font-size: 11px; }
+  .profile .wide { display: none; }
+  .profile .narrow { display: block; }
+  .narrow .places { font-size: 13px; }
+  .narrow .ticks { font-size: 10px; }
+  .details { grid-template-columns: 1fr; gap: 17px; margin-top: 14px; }
+  .stats > div { padding-inline: 8px; }
+  .stats dd { font-size: clamp(19px, 5.7vw, 27px); }
+  table { font-size: 13px; }
+  th, td { padding-block: 6px; }
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="masthead">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor"/>
+      <path d="M4 16l5-5 2.5 2.5L15 7l5 9H4z" fill="currentColor"/>
+    </svg>
+    <h1>Trail Notes</h1>
+  </header>
+  <section class="intro" aria-labelledby="trail-title">
+    <h2 id="trail-title">Kestrel Ridge Loop</h2>
+    <p>A steady climb through larch forest to an open ridge with views over both valleys, then a gentler walk back beside the stream.</p>
+  </section>
+
+  <figure class="profile">
+    <figcaption><h3>Elevation profile</h3><span class="units">Distance in km · Height in m</span></figcaption>
+    <!-- Wide axes: x = 62 + 80 × km; y = 258 − .24 × (m − 800). -->
+    <svg class="wide" viewBox="0 0 1094 300" role="img" aria-labelledby="profile-title profile-desc">
+      <title id="profile-title">Kestrel Ridge Loop elevation profile</title>
+      <desc id="profile-desc">The six waypoints are connected in order on linear distance and elevation axes. Exact values are in the Waypoints table.</desc>
+      <defs>
+        <clipPath id="plot"><rect x="62" y="15" width="992" height="243"/></clipPath>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1l2-2M0 6l6-6M5 7l2-2" stroke="#4e6345" stroke-opacity=".24" stroke-width=".65"/></pattern>
+      </defs>
+      <rect class="ground" x="62" y="15" width="992" height="243"/>
+      <g clip-path="url(#plot)" aria-hidden="true">
+        <path fill="#e8dfc7" d="M62 157l36-14 41-31 23 2 42-34 22 6 37 28 42 15 51 35 43-29 33 8 45-21 33 11 64 34 35-10 37-36 44-25 23-4 39-31 26 13 31-20 23 20 32 17 43 34 32-16 26 4 40 30 39 14v106H62z"/>
+        <path fill="#dadabf" d="M62 198l35-22 34-6 23-13 32 11 24-21 25-8 29-27 21 3 29 37 16-3 53 41 37-19 39-4 49 27 43-11 58 14 39-23 37-13 50-34 22 6 30-19 30 26 19-9 48 37 41-11 34 28 39-10 56 18v73H62z"/>
+        <path fill="none" stroke="#aaa686" stroke-opacity=".38" d="M71 207l47-16 31-12 28 7 43-24 36-5 18-18 34 30 24 2 47 33m362-47 23-4 25-15 33 22 18-4 43 27 45-6 29 19 35-5 47 17m-381-48 33-24 58-24 29-25 30 15 27-20 30 22 30 16 30 24"/>
+        <path class="area" d="M62 253.2L286 198 470 116.4 598 99.6 806 181.2 1054 253.2V258H62Z"/>
+        <path fill="url(#hatch)" d="M62 253.2L286 198 470 116.4 598 99.6 806 181.2 1054 253.2V258H62Z"/>
+        <path class="grid" d="M62 66H1054M62 114H1054M62 162H1054M62 210H1054"/>
+      </g>
+      <path class="axis" d="M62 15V258H1054M62 258v6m224-6v6m184-6v6m128-6v6m208-6v6m248-6v6"/>
+      <g class="ticks" text-anchor="end">
+        <text x="53" y="70">1,600</text><text x="53" y="118">1,400</text><text x="53" y="166">1,200</text><text x="53" y="214">1,000</text><text x="53" y="262">800</text>
+      </g>
+      <g class="ticks" text-anchor="middle">
+        <text x="62" y="282">0</text><text x="286" y="282">2.8</text><text x="470" y="282">5.1</text><text x="598" y="282">6.7</text><text x="806" y="282">9.3</text><text x="1054" y="282">12.4</text>
+      </g>
+      <path class="route" d="M62 253.2L286 198 470 116.4 598 99.6 806 181.2 1054 253.2"/>
+      <path class="leaders" d="M62 253.2l18-24v-6M286 198v-23M470 116.4V91M598 99.6V70M806 181.2V157M1054 253.2l-18-24v-6"/>
+      <g class="points">
+        <circle cx="62" cy="253.2" r="4.5"/><circle cx="286" cy="198" r="4.5"/><circle cx="470" cy="116.4" r="4.5"/><circle cx="598" cy="99.6" r="4.5"/><circle cx="806" cy="181.2" r="4.5"/><circle cx="1054" cy="253.2" r="4.5"/>
+      </g>
+      <g class="places" text-anchor="middle">
+        <text x="78" y="216" text-anchor="start">Mill car park</text><text x="286" y="168">Footbridge</text><text x="470" y="84">Kestrel Ridge</text><text x="598" y="63">Summit cairn</text><text x="806" y="150">Shepherd's hut</text><text x="1038" y="216" text-anchor="end">Mill car park</text>
+      </g>
+    </svg>
+    <!-- Narrow axes: x = 44 + 21.5 × km; y = 222 − .19 × (m − 800). -->
+    <svg class="narrow" viewBox="0 0 334 253" role="img" aria-labelledby="mobile-title mobile-desc">
+      <title id="mobile-title">Kestrel Ridge Loop elevation profile</title>
+      <desc id="mobile-desc">The six waypoints are connected in order on linear distance and elevation axes. Exact values are in the Waypoints table.</desc>
+      <defs><pattern id="hatch-small" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5l5-5" stroke="#4e6345" stroke-opacity=".24" stroke-width=".65"/></pattern></defs>
+      <rect class="ground" x="44" y="15" width="266.6" height="207"/>
+      <path fill="#e8dfc7" d="M44 156l20-12 17-29 15-8 15-19 16 11 19 24 19-2 23 25 23-15 23-39 17-9 18-19 19 18 22.6 40v100H44z"/>
+      <path fill="#dadabf" d="M44 183l16-12 20-9 21-24 15 9 12-10 28 30 24-5 22 15 23-12 19-24 14 3 11-14 18 8 23.6 35v49H44z"/>
+      <path class="area" d="M44 218.2L104.2 174.5 153.65 109.9 188.05 96.6 243.95 161.2 310.6 218.2V222H44Z"/>
+      <path fill="url(#hatch-small)" d="M44 218.2L104.2 174.5 153.65 109.9 188.05 96.6 243.95 161.2 310.6 218.2V222H44Z"/>
+      <path class="grid" d="M44 70H310.6M44 108H310.6M44 146H310.6M44 184H310.6"/>
+      <path class="axis" d="M44 15V222H310.6M44 222v5m60.2-5v5m49.45-5v5m34.4-5v5m55.9-5v5m66.65-5v5"/>
+      <g class="ticks" text-anchor="end">
+        <text x="38" y="74">1,600</text><text x="38" y="112">1,400</text><text x="38" y="150">1,200</text><text x="38" y="188">1,000</text><text x="38" y="226">800</text>
+      </g>
+      <g class="ticks" text-anchor="middle">
+        <text x="44" y="242">0</text><text x="104.2" y="242">2.8</text><text x="153.65" y="242">5.1</text><text x="188.05" y="242">6.7</text><text x="243.95" y="242">9.3</text><text x="310.6" y="242">12.4</text>
+      </g>
+      <path class="route" d="M44 218.2L104.2 174.5 153.65 109.9 188.05 96.6 243.95 161.2 310.6 218.2"/>
+      <path class="leaders" d="M44 218.2l11-14M104.2 174.5v-20M153.65 109.9l-14-21V78M188.05 96.6V71l11-14M243.95 161.2v-21M310.6 218.2l-12-14"/>
+      <g class="points">
+        <circle cx="44" cy="218.2" r="3.5"/><circle cx="104.2" cy="174.5" r="3.5"/><circle cx="153.65" cy="109.9" r="3.5"/><circle cx="188.05" cy="96.6" r="3.5"/><circle cx="243.95" cy="161.2" r="3.5"/><circle cx="310.6" cy="218.2" r="3.5"/>
+      </g>
+      <g class="places">
+        <text x="51" y="199">Mill car park</text><text x="104.2" y="148" text-anchor="middle">Footbridge</text><text x="139.65" y="72" text-anchor="middle">Kestrel Ridge</text><text x="201" y="52">Summit cairn</text><text x="243.95" y="134" text-anchor="middle">Shepherd's hut</text><text x="303" y="199" text-anchor="end">Mill car park</text>
+      </g>
+    </svg>
+  </figure>
+
+  <div class="details">
+    <div>
+      <dl class="stats">
+        <div><dt>Distance</dt><dd>12.4 <span>km</span></dd></div>
+        <div><dt>Climbing</dt><dd>640 <span>m</span></dd></div>
+        <div><dt>Time (about)</dt><dd>4 <span>h</span> 30 <span>min</span></dd></div>
+      </dl>
+      <p class="season"><strong>Moderate.</strong><span aria-hidden="true">·</span>Best May to October.</p>
+      <aside class="safety">
+        <h3>Safety note</h3>
+        <p>Water at the footbridge and the hut. The ridge is exposed: turn back in high wind.</p>
+      </aside>
+    </div>
+    <section class="waypoints" aria-labelledby="waypoint-title">
+      <h3 id="waypoint-title">Waypoints</h3>
+      <table>
+        <thead><tr><th scope="col">Distance</th><th scope="col">Height</th><th scope="col">Place</th></tr></thead>
+        <tbody>
+          <tr><td>0 km</td><td>820 m</td><td>Mill car park</td></tr>
+          <tr><td>2.8 km</td><td>1,050 m</td><td>Footbridge</td></tr>
+          <tr><td>5.1 km</td><td>1,390 m</td><td>Kestrel Ridge</td></tr>
+          <tr><td>6.7 km</td><td>1,460 m</td><td>Summit cairn</td></tr>
+          <tr><td>9.3 km</td><td>1,120 m</td><td>Shepherd's hut</td></tr>
+          <tr><td>12.4 km</td><td>820 m</td><td>Mill car park</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -10,10 +10,12 @@
     "build": "vite build dashboard",
     "start": "npm run build && node server/main.ts",
     "demo": "npm run build && node server/main.ts --demo",
+    "demo:live": "npm run build && node demo/live.ts",
     "test": "npm run build && vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
     "playwright": "1.66.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

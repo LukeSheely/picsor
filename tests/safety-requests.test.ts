@@ -33,7 +33,7 @@ describe('Safety 1: other devices cannot reach the server', () => {
   });
 });
 
-describe('Safety 2: bad requests are rejected (needs Luke\'s request check)', () => {
+describe('Safety 2: bad requests are rejected', () => {
   it('rejects a missing token, wrong token, wrong Host and wrong Origin, and stores nothing', async () => {
     const app = await testApp({ status: sameStatus });
     const good = { Authorization: `Bearer ${app.token('pi')}` };
@@ -55,7 +55,7 @@ describe('Safety 2: bad requests are rejected (needs Luke\'s request check)', ()
   });
 });
 
-describe('Safety 3: tools can send but not read (needs Luke\'s request check)', () => {
+describe('Safety 3: tools can send but not read', () => {
   it('refuses every read and change made with a sending token', async () => {
     const app = await testApp({ status: sameStatus });
     const headers = { Host: app.dashboardHost, Authorization: `Bearer ${app.token('pi')}` };

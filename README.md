@@ -1,0 +1,116 @@
+# PicsOr
+
+"Pics or it didn't happen." PicsOr is a private page on your own computer that shows what your AI tools are doing, with a picture of what each one delivered.
+
+**The main rule: no picture, not done.** A finished task without a picture shows as Needs picture.
+
+![The PicsOr wall with sample data](docs/wall.png)
+
+Every task, folder and picture in this README and the demo is made up.
+
+## Try it
+
+You need Node 24.12 or newer.
+
+```bash
+npm install
+npx playwright install chromium --only-shell
+npm run demo
+```
+
+Open the link it prints. It works once, for 60 seconds. Press Enter for a new one.
+
+| Command | What it does |
+| --- | --- |
+| `npm run demo` | A wall of sample tasks. Uses no AI. Deleted when you stop it. |
+| `npm run demo:live` | Runs five real pi agents at once on sample sites. **Uses your pi account.** Add `-- 2` to run only two. |
+| `npm start` | Your real wall |
+| `npm test` | All tests, including the thirteen safety tests |
+
+## Connect your tools
+
+Run `npm start` once first, so the private folder and tokens exist.
+
+**pi (macOS and Linux):** link the extension, then restart pi or type `/reload`.
+
+```bash
+ln -s "$PWD/pi-extension" ~/.pi/agent/extensions/picsor
+```
+
+On Windows, copy the `pi-extension` folder to `%USERPROFILE%\.pi\agent\extensions\picsor`.
+
+To get automatic screenshots, open Settings on the wall and enter a project folder and its `http://localhost` address. Start the project's server yourself: PicsOr never runs commands from your projects. Without a page, pi draws a summary instead.
+
+**Claude desktop app:** add this to `claude_desktop_config.json` (Settings > Developer), using full paths, then restart Claude.
+
+```json
+{
+  "mcpServers": {
+    "picsor": {
+      "command": "/full/path/to/node",
+      "args": ["/full/path/to/picsor/connector/main.ts", "claude"]
+    }
+  }
+}
+```
+
+**ChatGPT desktop app:** open Settings > MCP servers > Add server, choose STDIO, and use the same command with `chatgpt` as the last argument. According to OpenAI's docs, this is for Work and Codex tasks on "This computer", not cloud tasks. Codex CLI shares the setting, so its tasks also appear as ChatGPT.
+
+Then paste the matching text from [AI-INSTRUCTIONS.md](AI-INSTRUCTIONS.md) into each app.
+
+## How it works
+
+```text
+pi extension ──────┐                       ┌─> SQLite and PNG files (private folder)
+Claude connector ──┼─> server on 127.0.0.1 ┤
+ChatGPT connector ─┘    checks everything  └─> locked-down browser makes each picture
+                               │
+                               └─> dashboard (live updates)
+```
+
+| Folder | Contents |
+| --- | --- |
+| `server/` | Request check, storage, card status, pictures |
+| `dashboard/` | The React page |
+| `pi-extension/` | Reports pi's work |
+| `connector/` | Three send-only tools for the desktop apps |
+| `shared/` | The exact messages PicsOr accepts |
+| `demo/` | Sample sites and tasks |
+
+[DECISIONS.md](DECISIONS.md) explains the main choices.
+
+## What is collected
+
+Only the tool, title, status, time, task ID and picture. pi also sends the project folder.
+
+**Never collected:** prompts, conversations, attachments, file contents, cookies, sign-ins or environment variables.
+
+- Everything stays on this computer. There is no sync, sharing, analytics or outside request.
+- Cards are deleted 14 days after their last update unless pinned.
+- "Delete everything" removes the database, all pictures and the Inbox contents. It keeps your settings, including folder paths, and the tools' tokens.
+- Ignored folders send nothing. Hidden titles are never saved.
+
+| System | Private folder |
+| --- | --- |
+| macOS | `~/Library/Application Support/PicsOr` |
+| Windows | `%LOCALAPPDATA%\PicsOr` |
+| Linux | `~/.local/share/PicsOr` |
+
+## What the labels mean
+
+- **Captured:** PicsOr photographed the real page. It proves what the page looked like, not that everything works.
+- **Made by AI:** the AI drew or chose it. It shows what the AI says it did, which is not proof.
+
+## Known limits
+
+- **Only macOS is tested.** The code is written for Windows and Linux too, but the tests haven't been run there.
+- The connector is tested by automated tests, not yet inside the Claude or ChatGPT apps.
+- Programs running under your own account, including pi, could open PicsOr's files directly. The tools can't show one AI another's tasks, but file permissions can't stop your own programs.
+- An AI can forget to call the tools, or draw something misleading.
+- A Claude or ChatGPT task that takes more than 30 minutes shows Unknown, because those apps can't send regular updates.
+- Screenshots show the first screen of a page. Anything the page loads from the internet, such as web fonts, is blocked and missing. Pages that need a sign-in show their signed-out view.
+- pi isn't tracked when it starts with `--no-extensions` or uses another config folder, such as inside WSL.
+- Resuming an old pi session starts a new card. Subagents that run as separate pi programs get their own cards.
+- The Claude and ChatGPT apps may keep their own logs of what they send to connectors.
+- Deleted data may still exist in backups or on the disk until it is overwritten.
+- Browser chats aren't tracked. Doing that automatically would need broad access to the chat sites and may conflict with their terms.

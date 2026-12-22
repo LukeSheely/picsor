@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startApp } from './app.ts';
-import { addSampleTasks } from './demo.ts';
+import { addSampleTasks } from '../demo/samples.ts';
 import { defaultFolders } from './paths.ts';
 
 const demo = process.argv.includes('--demo');

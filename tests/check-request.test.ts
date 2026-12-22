@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkRequest, type RequestFacts, type Trusted } from '../server/check-request.ts';
 
-// Luke's part 1. Rules, in order:
+// The rules, in order:
 //   1. Host must match exactly: sendHost for "send", dashboardHost for the other areas. If not, 403.
 //   2. "send" must have no Origin, because pi and the desktop apps aren't web pages.
 //      Other areas: an Origin must be exactly http://<dashboardHost>.

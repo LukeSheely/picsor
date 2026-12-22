@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["shared", "server", "dashboard", "tests", "*.ts"]
+  "include": ["shared", "demo", "server", "connector", "dashboard", "tests", "*.ts"]
 }

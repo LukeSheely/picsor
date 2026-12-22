@@ -59,3 +59,45 @@ Each entry: what was decided, the alternative, and why. Entries marked *proposed
 - **Decision:** It removes the database, pictures and Inbox contents, but keeps the hide-titles settings and the tools' tokens.
 - **Alternative:** Remove the whole data folder.
 - **Reason:** Losing the settings would quietly start saving hidden titles again. Neither file contains task data.
+
+## Step 2: pi
+
+### Let the extension check the ignore list itself
+
+- **Decision:** The extension reads the ignore list from PicsOr's private folder before each task. If the list can't be read, it sends nothing.
+- **Alternative:** Send the folder and let the server drop it.
+- **Reason:** "Ignored folders send nothing" is only true if nothing leaves pi.
+
+### Ask pi for a missing picture once
+
+- **Decision:** If pi used tools and finished without a picture, the extension asks once. It doesn't ask when PicsOr is off or a page is registered.
+- **Alternative:** Leave the card at Needs picture, or keep asking.
+- **Reason:** One reminder makes the main rule mostly automatic at a small cost. Repeating it could waste AI usage or loop forever.
+
+### Pictures belong to a run
+
+- **Decision:** Each new prompt after a finish starts a new run. Only an "after" picture from the current run counts toward Done.
+- **Alternative:** Count any picture on the card.
+- **Reason:** Otherwise an old picture, or the one taken before work began, would make unfinished work look Done.
+
+### Two locks on WebRTC
+
+- **Decision:** The screenshot browser is told not to send WebRTC traffic outside the proxy, and the feature is removed from pages.
+- **Alternative:** Trust the proxy alone.
+- **Reason:** A test showed WebRTC packets going around the proxy. The first setting I tried was ignored by the browser.
+
+## Step 3: Connector
+
+### Give the same reply every time
+
+- **Decision:** `needs_me` and `finish_task` answer "Received." whether or not the task exists or its picture worked.
+- **Alternative:** Return detailed errors.
+- **Reason:** Detailed errors would let one AI find out about another's tasks. The cost is that an AI isn't told when its picture failed, so the card shows Needs picture.
+
+## Step 4: Demo
+
+### Save real agent results for the offline demo
+
+- **Decision:** `npm run demo:live` runs real pi agents on made-up sites. `npm run demo` replays the pages they made, marked as sample data.
+- **Alternative:** Draw fake results by hand, or require AI for every demo.
+- **Reason:** The demo costs nothing to repeat, and the pictures still show what the agents really built.

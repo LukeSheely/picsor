@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Day</title>
+<style>
+  :root {
+    --paper: #fbefda;
+    --ink: #23172c;
+    --orange: #f45b35;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  main {
+    width: min(100%, 1360px);
+    margin-inline: auto;
+    padding: 32px clamp(18px, 4vw, 56px);
+  }
+
+  .poster {
+    display: grid;
+    grid-template-columns: 1.26fr 1fr;
+    grid-template-rows: 1fr auto;
+    column-gap: 24px;
+    height: clamp(184px, 25.333vw, 304px);
+  }
+  h1 {
+    align-self: start;
+    margin: 0 0 0 -.055em;
+    font-family: "Arial Black", Arial, Helvetica, sans-serif;
+    font-size: clamp(65px, 13.5vw, 162px);
+    font-weight: 900;
+    line-height: .84;
+    letter-spacing: -.077em;
+    text-transform: uppercase;
+  }
+  h1 span { display: block; }
+  .intro {
+    grid-column: 1;
+    margin: 0;
+    font-size: clamp(15px, 1.65vw, 21px);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .print {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: 100%;
+    height: 100%;
+    display: block;
+    contain: size;
+    background: var(--orange);
+  }
+  .record { fill: var(--ink); }
+  .grooves { fill: none; stroke: var(--paper); }
+  .label { fill: var(--orange); }
+  .hole { fill: var(--paper); }
+  .rays { fill: none; stroke: var(--ink); }
+
+  .details {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.22fr;
+    margin: 18px 0 22px;
+    border: 2px solid var(--ink);
+    background: var(--orange);
+    font-size: clamp(17px, 2.3vw, 29px);
+    font-weight: 800;
+    letter-spacing: -.045em;
+    line-height: 1.1;
+  }
+  .details > * {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    margin: 0;
+    padding: 8px 16px;
+  }
+  .details > * + * { border-left: 2px solid var(--ink); }
+  .tickets {
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--paper);
+    background: var(--ink);
+    text-decoration-thickness: 2px;
+    text-underline-offset: .16em;
+  }
+  .tickets svg { flex: 0 0 1em; width: 1em; height: 1em; }
+  .tickets:hover { color: var(--orange); }
+  .tickets:focus-visible { outline: 2px solid var(--paper); outline-offset: -5px; }
+
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border: 2px solid var(--ink);
+    border-collapse: collapse;
+    text-align: left;
+    font-size: clamp(16px, 1.85vw, 23px);
+    line-height: 1.15;
+    letter-spacing: -.025em;
+  }
+  col:first-child { width: 17%; }
+  th, td { padding: 6px 16px; }
+  thead {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  thead th { padding-block: 8px; }
+  thead th + th { border-left: 1px solid var(--paper); }
+  tbody th, tbody td { border: 1px solid var(--ink); }
+  tbody th {
+    background: var(--orange);
+    font-variant-numeric: tabular-nums;
+  }
+  tbody td { font-weight: 700; }
+
+  @media (max-width: 640px) {
+    main { padding-block: 20px; }
+    .poster {
+      height: auto;
+      grid-template-columns: 1.2fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 12px;
+    }
+    h1 { font-size: clamp(42px, 15vw, 90px); }
+    .intro { grid-column: 1 / -1; }
+    .print { grid-row: 1; min-height: 0; }
+    .details {
+      grid-template-columns: 1.25fr 1fr;
+      margin-block: 14px 16px;
+      font-size: clamp(16px, 4.3vw, 24px);
+    }
+    .details > * { min-height: 44px; padding-inline: 9px; }
+    .details > :nth-child(3) { border-left: 0; }
+    .details > :nth-child(n+3) { border-top: 2px solid var(--ink); }
+    table { font-size: clamp(13px, 3.65vw, 20px); }
+    col:first-child { width: 19%; }
+    th, td { padding: 7px 6px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="poster">
+    <h1><span>Field</span> <span>Day</span></h1>
+    <p class="intro">One day of music in Orchard Park.</p>
+    <svg class="print" viewBox="0 0 480 304" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path class="rays" stroke-width="10" d="M-85 302 150 67 M-63 324 172 89 M-41 346 194 111 M-19 368 216 133 M3 390 238 155 M25 412 260 177"/>
+      <circle class="record" cx="322" cy="144" r="190"/>
+      <g class="grooves" stroke-width="2.5">
+        <circle cx="322" cy="144" r="171"/>
+        <circle cx="322" cy="144" r="157"/>
+        <circle cx="322" cy="144" r="143"/>
+        <circle cx="322" cy="144" r="129"/>
+        <circle cx="322" cy="144" r="96"/>
+        <circle cx="322" cy="144" r="83"/>
+      </g>
+      <circle class="label" cx="322" cy="144" r="65"/>
+      <path class="record" d="M257 144a65 65 0 0 0 130 0z"/>
+      <circle class="hole" cx="322" cy="144" r="8"/>
+    </svg>
+  </header>
+
+  <div class="details">
+    <p>Saturday 14 June.</p>
+    <p>Gates 12:00.</p>
+    <p>Tickets $48.</p>
+    <a class="tickets" href="#">Buy tickets<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+  </div>
+
+  <table aria-label="Festival schedule">
+    <colgroup><col><col><col></colgroup>
+    <thead>
+      <tr><th scope="col">Time</th><th scope="col">Barn stage</th><th scope="col">Meadow stage</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">13:00</th><td>The Paper Boats</td><td>Lena Moss</td></tr>
+      <tr><th scope="row">14:30</th><td>Sidewalk Choir</td><td>Okta</td></tr>
+      <tr><th scope="row">16:00</th><td>Marrow &amp; Pine</td><td>Slow Television</td></tr>
+      <tr><th scope="row">17:45</th><td>Golden Hour Club</td><td>Vera Lux</td></tr>
+      <tr><th scope="row">19:30</th><td>Night Bus</td><td>The Understudies</td></tr>
+      <tr><th scope="row">21:15</th><td>Halcyon Drive</td><td></td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

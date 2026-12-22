@@ -57,15 +57,18 @@ article.needs_me { box-shadow: 0 0 0 2px var(--needs-me); }
 .picture:focus-visible { outline-offset: -3px; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--quiet); }
 
-.details { position: relative; padding: 12px 14px 14px; }
+.details { padding: 12px 14px 14px; }
 .details h2 { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .source { color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .label { flex: none; font-size: 13px; color: var(--quiet); }
 .label.captured { color: var(--text); font-weight: 600; }
-.status { margin-top: 8px; font-weight: 600; }
+.status-row { position: relative; margin-top: 8px; }
+.status { font-weight: 600; }
+.where { margin-top: 4px; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.needs_me .where { color: var(--text); }
 .status span { font-weight: 400; color: var(--quiet); margin-left: 7px; }
-.actions { position: absolute; right: 8px; bottom: 10px; display: flex; font-size: 13px; color: var(--quiet); background: var(--card); }
+.actions { position: absolute; right: -6px; bottom: -4px; display: flex; font-size: 13px; color: var(--quiet); background: var(--card); }
 @media (hover: hover) and (min-width: 481px) {
   .actions { opacity: 0; }
   article:hover .actions, .actions:focus-within { opacity: 1; }

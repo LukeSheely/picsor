@@ -20,10 +20,27 @@ describe('Safety 4: titles are shown as plain text', () => {
 
     await expect.poll(() => page.locator('article h2').textContent()).toBe(title);
     expect(await page.locator('article h2 *').count()).toBe(0);
-    expect(await page.locator('article .source *').count()).toBe(0);
+    expect(await page.locator('article .source *, article .where *').count()).toBe(0);
     expect(await page.evaluate(() => 'hacked' in window)).toBe(false);
     // The dashboard works under its own strict content policy and contacts only PicsOr.
     expect(errors).toEqual([]);
     expect([...addresses]).toEqual([app.dashboardHost]);
+  });
+});
+
+describe('dashboard', () => {
+  it('says where to find the AI behind each card', async () => {
+    const app = await testApp({ check: letIn, status: sameStatus });
+    app.store.startTask('pi', 'One', '/Users/sample/projects/recipe-box');
+    app.store.startTask('claude', 'Two', undefined);
+    app.store.startTask('chatgpt', 'Three', undefined);
+    const browser = await chromium.launch();
+    onTestFinished(() => browser.close());
+    const page = await browser.newPage();
+    await page.goto(`http://${app.dashboardHost}/`);
+    await expect.poll(() => page.locator('.where').allTextContents()).toEqual([
+      'Go to: ChatGPT desktop app', 'Go to: Claude desktop app', 'Go to: terminal in …/projects/recipe-box',
+    ]);
+    expect(await page.locator('.where').last().getAttribute('title')).toBe('/Users/sample/projects/recipe-box');
   });
 });

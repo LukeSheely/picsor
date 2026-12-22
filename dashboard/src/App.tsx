@@ -28,6 +28,15 @@ function ago(since: number, now: number): string {
 }
 
 export const folderName = (path: string) => path.split(/[/\\]/).filter(Boolean).at(-1) ?? path;
+/** Where to find the AI behind a card. Worked out from the tool and folder, so nothing extra is collected. */
+function whereToGo(card: Card): string {
+  if (card.tool === 'claude') return 'Claude desktop app';
+  if (card.tool === 'chatgpt') return 'ChatGPT desktop app';
+  if (!card.folder) return 'the terminal running pi';
+  const parts = card.folder.split(/[/\\]/).filter(Boolean);
+  return `terminal in ${parts.length > 2 ? `…/${parts.slice(-2).join('/')}` : card.folder}`;
+}
+
 export const titleOf = (card: Card) => card.title ?? 'Title hidden';
 
 export function App() {
@@ -123,15 +132,18 @@ function TaskCard({ card, now, act, onOpen }: { card: Card; now: number; act: Ac
             ? <span className="label" title="Taken before the work started">Before</span>
             : <span className={`label ${picture.label}`} title={LABEL_HELP[picture.label]}>{LABEL[picture.label]}</span>)}
         </div>
-        <p className="status"><i className={`dot ${card.status}`} />{STATUS[card.status]}<span>{ago(card.statusSince, now)}</span></p>
-        <div className="actions">
-          <button aria-pressed={card.pinned} title="Pinned cards aren’t deleted after 14 days" onClick={() => act('/api/cards/pin', { cardId: card.id, pinned: !card.pinned })}>
-            {card.pinned ? 'Unpin' : 'Pin'}
-          </button>
-          {previous && <button onClick={() => onOpen(picture!)}>Enlarge</button>}
-          {picture && <button onClick={() => act('/api/pictures/delete', { pictureId: picture.id })}>Delete picture</button>}
-          <button onClick={() => act('/api/cards/delete', { cardId: card.id })}>Delete card</button>
+        <div className="status-row">
+          <p className="status"><i className={`dot ${card.status}`} />{STATUS[card.status]}<span>{ago(card.statusSince, now)}</span></p>
+          <div className="actions">
+            <button aria-pressed={card.pinned} title="Pinned cards aren’t deleted after 14 days" onClick={() => act('/api/cards/pin', { cardId: card.id, pinned: !card.pinned })}>
+              {card.pinned ? 'Unpin' : 'Pin'}
+            </button>
+            {previous && <button onClick={() => onOpen(picture!)}>Enlarge</button>}
+            {picture && <button onClick={() => act('/api/pictures/delete', { pictureId: picture.id })}>Delete picture</button>}
+            <button onClick={() => act('/api/cards/delete', { cardId: card.id })}>Delete card</button>
+          </div>
         </div>
+        <p className="where" title={card.folder ?? undefined}>Go to: {whereToGo(card)}</p>
       </div>
     </article>
   );

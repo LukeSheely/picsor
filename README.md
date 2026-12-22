@@ -87,6 +87,8 @@ ChatGPT connector ─┘    checks everything  └─> locked-down browser makes
 
 [DECISIONS.md](DECISIONS.md) explains the main choices.
 
+Each card's **Go to** line says where to find the AI: a desktop app, or a terminal in the project folder. Hover to see the full folder path.
+
 ## What is collected
 
 Only the tool, title, status, time, task ID and picture. pi also sends the project folder.
@@ -118,6 +120,7 @@ Only the tool, title, status, time, task ID and picture. pi also sends the proje
 - A Claude or ChatGPT task that takes more than 30 minutes shows Unknown, because those apps can't send regular updates.
 - Screenshots show the first screen of a page. Anything the page loads from the internet, such as web fonts, is blocked and missing. Pages that need a sign-in show their signed-out view.
 - pi isn't tracked when it starts with `--no-extensions` or uses another config folder, such as inside WSL.
+- If two pi sessions are open in the same folder, **Go to** can't tell which terminal is which. It also can't name the exact Claude or ChatGPT chat.
 - Resuming an old pi session starts a new card. Subagents that run as separate pi programs get their own cards.
 - The Claude and ChatGPT apps may keep their own logs of what they send to connectors.
 - Deleted data may still exist in backups or on the disk until it is overwritten.

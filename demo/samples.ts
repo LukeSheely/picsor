@@ -28,6 +28,24 @@ const summary = page(
   '<h1>Three-day Lisbon plan</h1><table><tr><td>Friday<td>Alfama walk, tram 28, dinner near the river<tr><td>Saturday<td>Belém Tower, tile museum, sunset viewpoint<tr><td>Sunday<td>Train to Sintra, back by 6 pm<tr><td>Budget<td>€410 for two, not including flights<tr><td>Still to book<td>Tile museum tickets</table>',
 );
 
+// Work with nothing to photograph: the AI draws a summary of the result instead.
+const check = (x: number, y: number) =>
+  `<circle cx="${x}" cy="${y}" r="13" fill="#1f883d"/><path d="M${x - 6} ${y}l4 4 8-8" stroke="#fff" stroke-width="2.6" fill="none"/>`;
+const job = (x: number, y: number, name: string, time: string) =>
+  `<rect x="${x}" y="${y}" width="270" height="62" rx="6" fill="#fff" stroke="#c9d1d9" stroke-width="1.5"/>${check(x + 30, y + 31)}<text x="${x + 54}" y="${y + 38}" font-size="20" fill="#1f2328">${name}</text><text x="${x + 252}" y="${y + 38}" font-size="18" fill="#59636e" text-anchor="end">${time}</text>`;
+const workflow = page(
+  'body{background:#fff;color:#1f2328;padding:44px 56px}h1{font-size:34px;font-weight:600;display:flex;align-items:center;gap:16px}.m{color:#59636e;font-size:20px;margin:8px 0 28px 48px}.g{display:block;background:#f6f8fa;border:1px solid #d1d9e0;border-radius:8px}.b{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:28px}h2{font-size:20px;margin-bottom:10px}pre{font:17px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#1f2328}pre b{color:#0550ae;font-weight:400}td{font-size:19px;padding:7px 0;border-top:1px solid #d1d9e0}td:last-child{text-align:right;color:#59636e}table{width:100%;border-collapse:collapse}',
+  `<h1><svg width="32" height="32" viewBox="0 0 26 26">${check(13, 13)}</svg>Tests passed on every Node version</h1>
+  <p class=m>weather-api, workflow ci.yml, finished in 1 min 42 s</p>
+  <svg class=g width="1088" height="276" viewBox="0 0 1088 276" font-family="system-ui,sans-serif"><g stroke="#8c959f" stroke-width="2" fill="none"><path d="M306 138H409M357 138V56H409M357 138V220H409M679 56H731V220H679M679 138H782"/></g>
+    ${job(36, 107, 'Lint', '14 s')}${job(409, 25, 'Test, Node 22', '58 s')}${job(409, 107, 'Test, Node 24', '62 s')}${job(409, 189, 'Test, Node 26', '68 s')}${job(782, 107, 'Build', '20 s')}</svg>
+  <div class=b><div><h2>When it runs</h2><pre><b>on</b>:
+  <b>push</b>:
+  <b>pull_request</b>:
+    <b>branches</b>: [main]</pre></div>
+  <div><h2>Results</h2><table><tr><td>Tests<td>46 passed, 0 failed<tr><td>Lint<td>0 problems<tr><td>Build<td>Created</table></div></div>`,
+);
+
 interface Sample {
   tool: Tool;
   title: string;
@@ -52,7 +70,9 @@ const SAMPLES: Sample[] = [
   { tool: 'claude', title: 'Explain the order flow', drawing: { kind: 'svg', content: diagram }, startedMinutesAgo: 36, now: 'needs_me', reportedMinutesAgo: 24 },
   siteTask('trail-notes', 25, 17),
   siteTask('field-day', 22, 13),
+  { tool: 'pi', title: 'Run tests on every push', folder: '/sample/weather-api', drawing: { kind: 'html', content: workflow }, startedMinutesAgo: 20, now: 'finished', reportedMinutesAgo: 11 },
   siteTask('ember-coffee', 18, 9),
+  { tool: 'pi', title: 'Choose a date format', folder: '/sample/budget-helper', startedMinutesAgo: 15, now: 'needs_me', reportedMinutesAgo: 6 },
   siteTask('night-sky', 12, 4),
   siteTask('plant-ledger', 3, 0, 'working'),
 ];

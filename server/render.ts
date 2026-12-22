@@ -101,6 +101,7 @@ export class Renderer {
       serviceWorkers: 'block',
       acceptDownloads: false,
       viewport: VISUAL_SIZE,
+      deviceScaleFactor: job.kind === 'image' ? 1 : 2, // drawings stay sharp when enlarged; images keep their size
     });
     let served = false;
     await context.route('**/*', (route) => {

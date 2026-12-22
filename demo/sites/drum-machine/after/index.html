@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#292723">
+<title>Drum Machine</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main class="machine" aria-labelledby="title">
+  <i class="screw tl" aria-hidden="true"></i><i class="screw tr" aria-hidden="true"></i><i class="screw bl" aria-hidden="true"></i><i class="screw br" aria-hidden="true"></i>
+  <header class="masthead">
+    <div class="nameplate"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1 id="title">Drum Machine</h1><span class="model">16</span></div>
+    <p><span>8 VOICES</span> <b>/</b> <span>16 STEPS</span></p>
+  </header>
+  <div class="control-deck">
+    <section class="monitor" aria-labelledby="scope-label">
+      <h2 id="scope-label">Oscilloscope</h2>
+      <div class="scope"><canvas id="scope" aria-label="Real-time audio waveform" role="img"></canvas><div class="scope-readout"><span>OUTPUT</span><span id="scope-state">STANDBY</span></div></div>
+    </section>
+    <section class="transport" aria-labelledby="transport-label">
+      <h2 id="transport-label">Transport</h2>
+      <div class="transport-controls">
+        <div class="play-unit"><button class="play hardware" id="play" aria-label="Play or stop" aria-keyshortcuts="Space" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Play</span></button><span class="caption">Space</span></div>
+        <div class="dial-unit" id="tempo-control"></div><div class="dial-unit" id="swing-control"></div>
+      </div>
+    </section>
+    <section class="memory" aria-labelledby="memory-label">
+      <h2 id="memory-label">Pattern memory</h2>
+      <div class="pattern-list" aria-label="Preset patterns"></div>
+      <div class="memory-bottom"><output id="pattern-name" aria-live="polite">Four on the floor</output><button id="clear" class="clear hardware">Clear</button></div>
+    </section>
+  </div>
+  <section class="sequencer" aria-labelledby="sequence-label">
+    <div class="sequence-title"><h2 id="sequence-label">Step sequencer</h2><div class="legend"><span><i class="hit"></i> Hit</span><span><i class="accent"></i> Accent</span></div></div>
+    <div class="grid-head track-layout" aria-hidden="true"><div class="channel-head"><span>Voice</span><span>Level</span><span>Mute</span></div><div class="step-head" id="step-head"></div></div>
+    <div id="tracks"></div>
+  </section>
+  <footer><div><kbd>SPACE</kbd> Play / Stop <kbd>1–8</kbd> Live pads</div><span>Sound source: Web Audio API</span></footer>
+</main>
+</body>
+</html>

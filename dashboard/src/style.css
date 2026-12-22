@@ -66,6 +66,8 @@ article.needs_me { box-shadow: 0 0 0 2px var(--needs-me); }
 .status-row { position: relative; margin-top: 8px; }
 .status { font-weight: 600; }
 .where { margin-top: 4px; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line a { flex: none; color: var(--working); font-weight: 600; text-decoration: none; }
+.line a:hover { text-decoration: underline; }
 .needs_me .where { color: var(--text); }
 .status span { font-weight: 400; color: var(--quiet); margin-left: 7px; }
 .actions { position: absolute; right: -6px; bottom: -4px; display: flex; font-size: 13px; color: var(--quiet); background: var(--card); }

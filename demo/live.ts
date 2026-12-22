@@ -1,9 +1,9 @@
 import { spawn } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { cpSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startApp } from '../server/app.ts';
+import { serveSite } from './serve.ts';
 import { SITES, SITES_FOLDER } from './sites.ts';
 
 /**
@@ -14,7 +14,8 @@ import { SITES, SITES_FOLDER } from './sites.ts';
  *   npm run demo:live -- 2         only the first two
  *   npm run demo:live -- 5 --save  also keep the results for "npm run demo"
  *
- * Everything runs on temporary copies. The agents can read and edit files but have no shell.
+ * Everything runs on temporary copies. The agents can read and edit files and see
+ * screenshots of their own page, but have no shell.
  */
 
 const count = Math.min(Number(process.argv.slice(2).find((word) => /^\d+$/.test(word)) ?? SITES.length), SITES.length);
@@ -24,15 +25,10 @@ const app = await startApp({ folders: { data: join(root, 'data'), inbox: join(ro
 
 const projects = await Promise.all(SITES.slice(0, count).map(async (site) => {
   const folder = join(root, site.name);
-  mkdirSync(folder);
-  const file = join(folder, 'index.html');
-  copyFileSync(join(SITES_FOLDER, site.name, 'before.html'), file);
-  const server = createServer((_request, response) => {
-    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(readFileSync(file));
-  });
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  app.store.registerPage(folder, `http://127.0.0.1:${(server.address() as { port: number }).port}`);
-  return { ...site, folder, file, server };
+  cpSync(join(SITES_FOLDER, site.name, 'before'), folder, { recursive: true });
+  const server = await serveSite(folder);
+  app.store.registerPage(folder, server.address);
+  return { ...site, folder, server };
 }));
 
 const showLink = () => console.log(`Open within 60 seconds: ${app.loginLink()}`);
@@ -53,11 +49,11 @@ process.on('SIGTERM', stop);
 
 await Promise.all(projects.map((project) => new Promise<void>((done) => {
   const agent = spawn('pi', [
-    '-p', '--no-session', '--tools', 'read,edit,write,picsor_report',
-    '-e', join(import.meta.dirname, '..', 'pi-extension', 'index.ts'), project.prompt,
+    '-p', '--no-session', '--tools', 'read,edit,write,preview,picsor_report',
+    '-e', join(import.meta.dirname, '..', 'pi-extension', 'index.ts'), '-e', join(import.meta.dirname, 'preview.ts'), project.prompt,
   ], {
     cwd: project.folder,
-    env: { ...process.env, PICSOR_DATA: join(root, 'data'), PICSOR_PORT: String(app.port) },
+    env: { ...process.env, PICSOR_DATA: join(root, 'data'), PICSOR_PORT: String(app.port), PICSOR_PREVIEW: project.server.address },
     stdio: 'ignore',
     shell: false,
   });
@@ -67,7 +63,7 @@ await Promise.all(projects.map((project) => new Promise<void>((done) => {
   agent.on('close', (code) => {
     agents.delete(agent);
     console.log(`${project.name}: ${code === 0 ? 'finished' : `stopped (${code})`}`);
-    if (save && code === 0) copyFileSync(project.file, join(SITES_FOLDER, project.name, 'after.html'));
+    if (save && code === 0) cpSync(project.folder, join(SITES_FOLDER, project.name, 'after'), { recursive: true });
     done();
   });
 })));

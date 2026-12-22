@@ -7,12 +7,12 @@ To record it yourself, allow about 90 seconds. Record only the browser window. T
 **Option A, free:** `./demo.sh`. **Option B, live:** `./demo.sh live`, which uses your pi account. For a recording, start live and speed up the wait.
 
 1. **The wall.** "AI tools say they're done all the time. PicsOr's rule is no picture, not done."
-2. **Working cards (live).** "Five pi agents are each redesigning a different page. PicsOr already took the before pictures."
+2. **Working cards (live).** "Five pi agents are each building a website. PicsOr already took the before pictures."
 3. **A card turns Done.** "That's a real screenshot of the running page, so it's labeled Captured."
-4. **Drag a slider** on Ember Coffee or Night Sky.
+4. **Drag a slider** on Mount Baker or the earthquake globe, then press **Open page** and use the site.
 5. **Run tests on every push (sample demo).** "A GitHub workflow has no page to photograph, so the AI drew a summary of the run. It's what the AI says it did, so it's labeled differently."
 6. **Needs picture and Unknown (sample demo).** "It never guesses."
 7. **Finished today.** Scroll the strip.
 8. **Settings.** "Everything stays on my computer. I can ignore folders, hide titles or delete everything."
 
-Say that the sites are made up. In the sample demo, also say that the tasks are.
+Say that pi agents built the sites from your briefs, using public data. In the sample demo, also say that the tasks and times are made up. `demo/sites/DATA.md` lists the data sources.

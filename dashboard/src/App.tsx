@@ -28,6 +28,12 @@ function ago(since: number, now: number): string {
 }
 
 export const folderName = (path: string) => path.split(/[/\\]/).filter(Boolean).at(-1) ?? path;
+/** The localhost page registered for a card's folder. The server only accepts localhost addresses. */
+function pageFor(card: Card, pages: Record<string, string>): string | undefined {
+  const inside = Object.keys(pages).filter((folder) => card.folder === folder || card.folder?.startsWith(`${folder}/`) || card.folder?.startsWith(`${folder}\\`));
+  return pages[inside.sort((a, b) => b.length - a.length)[0] ?? ''];
+}
+
 /** Where to find the AI behind a card. Worked out from the tool and folder, so nothing extra is collected. */
 function whereToGo(card: Card): string {
   if (card.tool === 'claude') return 'Claude desktop app';
@@ -101,7 +107,7 @@ export function App() {
       <main>
         {cards.length === 0 && <p className="notice">{filter ? `No ${STATUS[filter]} tasks.` : 'No tasks yet.'}</p>}
         {cards.map((card) => (
-          <TaskCard key={card.id} card={card} now={wall.now} act={act} onOpen={(picture) => setOpen({ card, picture })} />
+          <TaskCard key={card.id} card={card} now={wall.now} page={pageFor(card, wall.settings.pages)} act={act} onOpen={(picture) => setOpen({ card, picture })} />
         ))}
       </main>
       </>}
@@ -112,7 +118,7 @@ export function App() {
 
 export type Act = (path: string, body: unknown) => Promise<void>;
 
-function TaskCard({ card, now, act, onOpen }: { card: Card; now: number; act: Act; onOpen: (picture: Picture) => void }) {
+function TaskCard({ card, now, page, act, onOpen }: { card: Card; now: number; page: string | undefined; act: Act; onOpen: (picture: Picture) => void }) {
   const [picture, previous] = card.pictures;
   return (
     <article className={card.status}>
@@ -143,7 +149,10 @@ function TaskCard({ card, now, act, onOpen }: { card: Card; now: number; act: Ac
             <button onClick={() => act('/api/cards/delete', { cardId: card.id })}>Delete card</button>
           </div>
         </div>
+        <div className="line">
         <p className="where" title={card.folder ?? undefined}>Go to: {whereToGo(card)}</p>
+        {page && <a href={page} target="_blank" rel="noreferrer">Open page</a>}
+        </div>
       </div>
     </article>
   );

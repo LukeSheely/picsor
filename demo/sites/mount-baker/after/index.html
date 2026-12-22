@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5efdf">
+<title>Mount Baker · Elevation relief</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="sheet">
+  <header class="masthead">
+    <div class="identity"><svg class="emblem" viewBox="0 0 62 58" fill="none" aria-hidden="true"><path d="M3 48 21 23l8 9L40 11l19 37H3Z"/><path d="m21 23 2 11 6-2 5 4 6-25m-8 15 7 3 7-7M10 52h42M19 56h24"/></svg><div><h1>Mount Baker</h1><p>Washington <span>·</span> Elevation relief</p></div></div>
+    <div class="edition"><span>Vertical exaggeration</span><strong>1.15<span>×</span></strong></div>
+  </header>
+  <div class="workspace">
+    <section class="model" aria-label="Interactive terrain model">
+      <div class="stage" id="stage">
+        <canvas id="terrain" tabindex="0" aria-label="Mount Baker terrain. Arrow keys orbit, plus and minus zoom, Enter selects a profile point at the crosshair, and Home resets the view."></canvas>
+        <div class="stage-index"><i></i><span id="hover-height">Terrain relief</span></div>
+        <div class="compass" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><path d="M22 1v6m0 30v6M1 22h6m30 0h6"/><g id="needle"><path class="needle-north" d="m22 8 5 17-5-3-5 3z"/><path d="m22 36-5-11 5-3 5 3z"/></g></svg><span>N</span></div>
+        <div class="sur-label" id="summit"><span></span><strong><span id="summit-value"></span><small>Summit</small></strong></div>
+        <div class="point" id="point-a" aria-hidden="true">A</div><div class="point" id="point-b" aria-hidden="true">B</div>
+        <div class="crosshair" aria-hidden="true">+</div>
+        <p class="stage-hint"><span class="desktop-hint">Drag to orbit · Scroll to zoom</span><span class="touch-hint">Drag to orbit · Pinch to zoom</span><span class="key-hint">Arrows to orbit · Enter to select</span></p>
+        <div class="map-buttons"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset view" title="Reset view (Home)"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 5M4 4v4h4"/></svg></button></div>
+      </div>
+      <div class="controls">
+        <div class="sun-control"><label for="sun"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>Sun</label><div class="sun-slider"><span>Dawn</span><input id="sun" type="range" min="0" max="100" value="73" aria-label="Sun position"><span>Dusk</span></div></div>
+        <label class="contour-control"><input type="checkbox" id="contours" checked><span class="switch" aria-hidden="true"></span>Contours <span class="interval">/ 100 m</span></label>
+      </div>
+    </section>
+    <aside class="sidebar" aria-label="Elevation profile and legend">
+      <section class="profile">
+        <div class="profile-head"><h2>Elevation profile</h2><button id="new-profile" title="Choose a new elevation profile" aria-label="Choose a new elevation profile"><span aria-hidden="true">+</span> New</button></div>
+        <p id="profile-help" aria-live="polite">Select two points to draw a new profile.</p>
+        <canvas id="chart" role="img" aria-label="Elevation profile chart"></canvas>
+        <div class="endpoints"><span><b>A</b> <span id="start-value">—</span></span><span><b>B</b> <span id="end-value">—</span></span></div>
+        <dl class="metrics"><div><dt>Distance</dt><dd id="distance">—</dd></div><div><dt title="Total elevation gained from A to B">Climb</dt><dd id="climb">—</dd></div></dl>
+      </section>
+      <section class="legend"><h3>Elevation <span>meters</span></h3><div class="ramp"></div><div class="ramp-labels"><span id="lowest">—</span><span id="middle">—</span><span id="highest">—</span></div><div class="cover"><span><i></i>Forest</span><span><i></i>Rock</span><span><i></i>Snow / ice</span></div></section>
+    </aside>
+  </div>
+  <footer><span>Source: USGS 3DEP and others · Terrain Tiles on AWS</span><span id="grid-info"></span></footer>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

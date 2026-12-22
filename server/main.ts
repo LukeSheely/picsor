@@ -17,9 +17,10 @@ const app = await startApp({ folders, port: demo ? Number(process.env.PICSOR_DEM
   process.exit(1);
 });
 
+let stopSites = () => {};
 if (demo) {
   console.log('Making sample pictures...');
-  await addSampleTasks(app.store, app.renderer);
+  stopSites = await addSampleTasks(app.store, app.renderer);
 }
 
 const showLink = () => console.log(`Open within 60 seconds: ${app.loginLink()}`);
@@ -33,6 +34,7 @@ let stopping = false;
 async function stop() {
   if (stopping) return;
   stopping = true;
+  stopSites();
   await app.close();
   if (temporary) rmSync(temporary, { recursive: true, force: true });
   process.exit(0);

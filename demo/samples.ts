@@ -1,14 +1,13 @@
-import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { join } from 'node:path';
 import type { Renderer } from '../server/render.ts';
 import type { Store } from '../server/store.ts';
 import type { Reported, Tool } from '../shared/types.ts';
+import { serveSite } from './serve.ts';
 import { SITES, SITES_FOLDER } from './sites.ts';
 
 /**
- * Made-up tasks for "npm run demo". No AI runs. The sample sites are real pages that pi agents
- * redesigned with "npm run demo:live", photographed here the same way as in a real task.
+ * Made-up tasks for "npm run demo". No AI runs. The sample sites are real, working pages that pi agents
+ * built with "npm run demo:live", photographed here the same way as in a real task.
  */
 
 const page = (css: string, body: string) =>
@@ -68,30 +67,30 @@ const SAMPLES: Sample[] = [
   { tool: 'claude', title: 'Plan a weekend in Lisbon', drawing: { kind: 'html', content: summary }, startedMinutesAgo: 58, now: 'finished', reportedMinutesAgo: 52 },
   { tool: 'chatgpt', title: 'Compare load times by release', drawing: { kind: 'svg', content: chart }, startedMinutesAgo: 47, now: 'finished', reportedMinutesAgo: 41 },
   { tool: 'claude', title: 'Explain the order flow', drawing: { kind: 'svg', content: diagram }, startedMinutesAgo: 36, now: 'needs_me', reportedMinutesAgo: 24 },
-  siteTask('trail-notes', 25, 17),
-  siteTask('field-day', 22, 13),
+  siteTask('warming-record', 25, 17),
+  siteTask('star-map', 22, 13),
   { tool: 'pi', title: 'Run tests on every push', folder: '/sample/weather-api', drawing: { kind: 'html', content: workflow }, startedMinutesAgo: 20, now: 'finished', reportedMinutesAgo: 11 },
-  siteTask('ember-coffee', 18, 9),
+  siteTask('drum-machine', 18, 9),
   { tool: 'pi', title: 'Choose a date format', folder: '/sample/budget-helper', startedMinutesAgo: 15, now: 'needs_me', reportedMinutesAgo: 6 },
-  siteTask('night-sky', 12, 4),
-  siteTask('plant-ledger', 3, 0, 'working'),
+  siteTask('mount-baker', 12, 4),
+  siteTask('quake-globe', 3, 0),
 ];
 
-export async function addSampleTasks(store: Store, renderer: Renderer) {
-  const server = createServer((request, response) => {
-    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(readFileSync(join(SITES_FOLDER, `${request.url!.slice(1)}.html`)));
-  });
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  const photograph = (page: string) =>
-    renderer.render({ kind: 'page', address: `http://127.0.0.1:${(server.address() as { port: number }).port}/${page}` });
-
+/** Returns a function that stops the sample sites, which stay open so cards can link to them. */
+export async function addSampleTasks(store: Store, renderer: Renderer): Promise<() => void> {
+  const servers: { close: () => void }[] = [];
   const minutesAgo = (minutes: number) => Date.now() - minutes * 60_000;
   for (const { tool, title, folder, site, drawing, startedMinutesAgo, now, reportedMinutesAgo } of SAMPLES) {
     const id = store.startTask(tool, title, folder, minutesAgo(startedMinutesAgo));
-    if (site?.before) store.addPicture(id, 'captured', await photograph(`${site.name}/before`), { before: true });
-    if (site?.after) store.addPicture(id, 'captured', await photograph(`${site.name}/after`));
+    for (const version of ['before', 'after'] as const) {
+      if (!site?.[version]) continue;
+      const server = await serveSite(join(SITES_FOLDER, site.name, version));
+      servers.push(server);
+      store.addPicture(id, 'captured', await renderer.render({ kind: 'page', address: server.address }), { before: version === 'before' });
+      store.registerPage(folder!, server.address);
+    }
     if (drawing) store.addPicture(id, 'made_by_ai', await renderer.render(drawing));
     store.report(tool, id, now, minutesAgo(reportedMinutesAgo));
   }
-  server.close();
+  return () => { for (const server of servers) server.close(); };
 }

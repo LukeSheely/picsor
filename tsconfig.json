@@ -14,5 +14,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
+  "exclude": ["demo/preview.ts", "demo/sites"],
   "include": ["shared", "demo", "server", "connector", "dashboard", "tests", "*.ts"]
 }

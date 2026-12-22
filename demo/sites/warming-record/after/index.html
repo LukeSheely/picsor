@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ee">
+  <title>The warming record</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="sheet">
+    <header class="masthead"><span>Global surface temperature</span><span id="range"></span></header>
+    <section class="feature" aria-labelledby="title">
+      <div class="introduction">
+        <h1 id="title">The warming<br> record</h1>
+        <p class="baseline">Relative to the <strong>1951–1980 average</strong>, not to pre&#8209;industrial temperatures.</p>
+        <div class="key" role="group" aria-label="Color scale for yearly averages">
+          <div class="key-bar" id="key-bar"></div>
+          <div class="key-labels" id="key-labels"></div>
+        </div>
+      </div>
+      <figure class="plot">
+        <canvas id="plot" role="img" aria-label="Radial chart of monthly global temperatures, one line per year"></canvas>
+        <figcaption id="caption">Each line traces one year, clockwise from January.</figcaption>
+      </figure>
+      <div class="inspection">
+        <div class="readout">
+          <div class="year" id="year"></div>
+          <dl class="metrics">
+            <div><dt id="mean-label">Yearly average</dt><dd id="mean"></dd></div>
+            <div><dt>Warmest month</dt><dd id="peak"></dd></div>
+          </dl>
+        </div>
+        <div class="comparison" id="comparison" hidden>
+          <span id="pinned-stats"></span><button type="button" id="clear" aria-label="Unpin comparison year">×</button>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="play" id="play" aria-keyshortcuts="Space"><i aria-hidden="true"></i><span>Play</span></button>
+        <div class="view" role="group" aria-label="Chart view">
+          <button type="button" id="radial" aria-pressed="true">Spiral</button>
+          <button type="button" id="linear" aria-pressed="false">Line chart</button>
+        </div>
+      </div>
+    </section>
+    <section class="timeline" aria-labelledby="timeline-title">
+      <div class="timeline-head"><h2 id="timeline-title">The record by year</h2><p id="guide">Pin a stripe, then explore other years to compare.</p></div>
+      <div class="stripes-wrap">
+        <canvas id="stripes" tabindex="0" role="slider" aria-label="Explore yearly temperature stripes" aria-describedby="guide keyboard-guide"></canvas>
+        <span id="keyboard-guide" class="sr-only">Use arrow keys to explore years, Enter to pin, and Escape to unpin.</span>
+      </div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <span id="announce" class="sr-only" role="status"></span>
+    </section>
+    <footer><span>Source: NASA GISS Surface Temperature Analysis (GISTEMP v4)</span><span id="coverage"></span></footer>
+  </main>
+</body>
+</html>

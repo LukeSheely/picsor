@@ -6,7 +6,7 @@
 
 ![The PicsOr wall with sample data](docs/wall.png)
 
-Every task, folder and picture in this README and the demo is made up.
+The tasks in this README and the demo are made up. The five websites in them are real: pi agents built them in HTML, CSS and JavaScript, mostly from [public data](demo/sites/DATA.md).
 
 ## Try it
 
@@ -31,7 +31,7 @@ Then open the link it prints. It works once, for 60 seconds.
 | Command | What it does |
 | --- | --- |
 | `npm run demo` | A wall of sample tasks. Uses no AI. Deleted when you stop it. |
-| `npm run demo:live` | Runs five real pi agents at once on sample sites. **Uses your pi account.** Add `-- 2` to run only two. |
+| `npm run demo:live` | Runs five real pi agents at once building sample sites. **Uses your pi account.** Add `-- 2` to run only two. |
 | `npm start` | Your real wall |
 | `npm test` | All tests, including the thirteen safety tests |
 
@@ -87,7 +87,7 @@ ChatGPT connector ─┘    checks everything  └─> locked-down browser makes
 
 [DECISIONS.md](DECISIONS.md) explains the main choices.
 
-Each card's **Go to** line says where to find the AI: a desktop app, or a terminal in the project folder. Hover to see the full folder path.
+Each card's **Go to** line says where to find the AI: a desktop app, or a terminal in the project folder. Hover to see the full folder path. **Open page** opens the project's registered page.
 
 ## What is collected
 

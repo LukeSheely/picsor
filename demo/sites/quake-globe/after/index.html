@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080e14">
+<title>Earthquakes · 30-day catalog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div class="brand">
+      <svg class="mark" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19.5"/><path d="M6 21h8l3-6 4 13 4-17 3 10h8"/></svg>
+      <div><h1>Earthquakes</h1><p>Global catalog · Magnitude 4.5 and above</p></div>
+    </div>
+    <div class="source"><strong id="dates"></strong><span>Source: U.S. Geological Survey</span></div>
+  </header>
+  <div class="workspace">
+    <section class="stage" aria-label="Earthquake globe">
+      <canvas id="globe" tabindex="0" aria-label="Earthquake globe. Use arrow keys to rotate, plus or minus to zoom, and Enter to select a visible earthquake near the center."></canvas>
+      <div class="view"><span class="view-dot"></span><span id="viewText">All 30 days</span></div>
+      <div class="north" aria-hidden="true"><span>N</span><svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 3 17 21 11 17 5 21Z"/><path d="M11 3v14m0 5v6"/></svg></div>
+      <div class="key">
+        <div class="key-title">Depth <span>(km)</span></div>
+        <div class="depth-ramp"></div><div class="depth-labels"><span>0</span><span>300</span><span>700+</span></div>
+        <div class="mag-key"><span>Magnitude</span><span class="sample small"></span>4.5<span class="sample large"></span>7.4</div>
+      </div>
+      <div class="navigation">
+        <div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset globe view" title="Reset view"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="M10 1v5m0 8v5M1 10h5m8 0h5"/></svg></button></div>
+        <div id="coords" aria-hidden="true"></div>
+      </div>
+    </section>
+    <aside class="sidebar" aria-label="Earthquake catalog summary">
+      <div class="metrics"><div><span>Earthquakes</span><strong id="total"></strong></div><div><span>Peak magnitude</span><strong id="peak"></strong></div></div>
+      <section id="detail" class="detail" aria-live="polite">
+        <div class="detail-top"><span>Selected event</span><b id="selectedMag"></b></div>
+        <h2 id="place"></h2>
+        <div class="detail-data"><span id="depth"></span><time id="origin"></time></div>
+      </section>
+      <section class="ranked"><h2>Strongest events</h2><ol id="ranks"></ol></section>
+    </aside>
+  </div>
+  <section class="timeline" aria-labelledby="timelineTitle">
+    <div class="timeline-head">
+      <button id="play" class="play" aria-keyshortcuts="Space"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path id="playIcon" d="M4 2l10 6-10 6z"/></svg><span id="playText">Play</span></button>
+      <h2 id="timelineTitle">Daily earthquakes</h2><time id="clock"></time>
+    </div>
+    <div class="chart">
+      <div class="axis" aria-hidden="true"><span id="axisMax"></span><span>0</span></div>
+      <div class="chart-body">
+        <div class="plot"><div id="bars" class="bars" aria-hidden="true"></div><div id="cursor" class="cursor"></div><output id="dayTip" class="day-tip" hidden aria-hidden="true"></output><input type="range" id="scrub" aria-label="Earthquake timeline" min="0" max="2592000" step="1" value="2592000"></div>
+        <div id="ticks" class="ticks" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

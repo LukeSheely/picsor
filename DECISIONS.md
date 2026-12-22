@@ -101,3 +101,9 @@ Each entry: what was decided, the alternative, and why. Entries marked *proposed
 - **Decision:** `npm run demo:live` runs real pi agents on made-up sites. `npm run demo` replays the pages they made, marked as sample data.
 - **Alternative:** Draw fake results by hand, or require AI for every demo.
 - **Reason:** The demo costs nothing to repeat, and the pictures still show what the agents really built.
+
+### Give demo agents a preview tool, not a shell
+
+- **Decision:** Demo agents can edit files and see screenshots of their own page after clicks, drags and key presses. They can't run commands.
+- **Alternative:** Let them work without seeing the result, or give them full shell access.
+- **Reason:** Seeing the page lets them fix their own design problems. The preview opens only one local address, so they don't need wider access.

@@ -4,17 +4,37 @@
 
 **The main rule: no picture, not done.** A finished task without a picture shows as Needs picture.
 
-![The PicsOr wall with sample data](docs/wall.png)
+[![Five pi agents finish their websites on the PicsOr wall, then each site is used](docs/demo.gif)](docs/demo.mp4)
 
-The tasks in this README and the demo are made up. The five websites in them are real: pi agents built them in HTML, CSS and JavaScript, mostly from [public data](demo/sites/DATA.md).
+**[Watch the full demo](docs/demo.mp4)** (1 min 44 s, with sound). Five real pi agents each turn a plain page into a working website. The captions say where the video is sped up.
+
+## What the agents built
+
+Each site is plain HTML, CSS and JavaScript and works without the internet. The [data sources](demo/sites/DATA.md) are public.
+
+| Site | What it does |
+| --- | --- |
+| [Earthquake globe](demo/sites/quake-globe/after) | A month of real earthquakes on a 3D globe you can spin and replay |
+| [Mount Baker](demo/sites/mount-baker/after) | A 3D terrain model from real elevation data, with a movable sun |
+| [Star map](demo/sites/star-map/after) | The real night sky for any date and latitude |
+| [Warming record](demo/sites/warming-record/after) | Global temperature for every month since 1880, from NASA data |
+| [Drum machine](demo/sites/drum-machine/after) | Eight voices and sixteen steps, with every sound made in the browser |
+
+The [briefs](demo/sites.ts) they were given are in the repository too.
 
 ## Try it
 
-You need Node 24.12 or newer.
+You need Node 24.12 or newer, on a Mac or Linux.
 
 ```bash
+gh repo clone LukeSheely/picsor
+cd picsor
 ./demo.sh
 ```
+
+![The PicsOr wall with sample tasks](docs/wall.png)
+
+The tasks on this wall are made up. The websites are the real ones above.
 
 This installs what it needs the first time, then opens the wall in your browser. Press Enter for a new login link, or Ctrl+C to stop. `./demo.sh live` runs real pi agents.
 
@@ -83,7 +103,8 @@ ChatGPT connector ─┘    checks everything  └─> locked-down browser makes
 | `pi-extension/` | Reports pi's work |
 | `connector/` | Three send-only tools for the desktop apps |
 | `shared/` | The exact messages PicsOr accepts |
-| `demo/` | Sample sites and tasks |
+| `demo/` | Sample sites and tasks, and the video recorder |
+| `tests/` | The thirteen safety tests and the rest |
 
 [DECISIONS.md](DECISIONS.md) explains the main choices.
 
@@ -125,3 +146,13 @@ Only the tool, title, status, time, task ID and picture. pi also sends the proje
 - The Claude and ChatGPT apps may keep their own logs of what they send to connectors.
 - Deleted data may still exist in backups or on the disk until it is overwritten.
 - Browser chats aren't tracked. Doing that automatically would need broad access to the chat sites and may conflict with their terms.
+
+## How it was made
+
+Built with an AI coding agent, from my requirements and safety rules. [DECISIONS.md](DECISIONS.md) records the options and why each was chosen.
+
+To work on it, install [gitleaks](https://github.com/gitleaks/gitleaks) and turn on the check that blocks secrets before each commit:
+
+```bash
+git config core.hooksPath .githooks
+```

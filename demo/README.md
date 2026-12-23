@@ -1,6 +1,17 @@
-# Demo script
+# Demo
 
-**To record automatically:** `node demo/record.ts` runs five real pi agents and saves a captioned video in `recordings/`. It needs ffmpeg and uses your pi account. Add `--rehearse` to test it without AI. Videos aren't added to git.
+| File | What it does |
+| --- | --- |
+| `sites/` | Five websites, each with its plain `before` page and the `after` version a pi agent built |
+| `sites.ts` | The brief each agent was given |
+| `samples.ts` | The made-up tasks for the sample wall |
+| `live.ts` | Runs real pi agents on temporary copies of the sites |
+| `preview.ts` | Lets those agents see and use their own page |
+| `record.ts` | Records the demo video |
+
+## Recording a video
+
+**To record automatically:** `node demo/record.ts` runs five real pi agents and saves a captioned video in `recordings/`. It needs ffmpeg and uses your pi account. Add `--rehearse` to test it without AI. The `recordings/` folder isn't added to git.
 
 To record it yourself, allow about 90 seconds. Record only the browser window. The link in the terminal is a one-time login.
 

@@ -156,3 +156,7 @@ To work on it, install [gitleaks](https://github.com/gitleaks/gitleaks) and turn
 ```bash
 git config core.hooksPath .githooks
 ```
+
+## License
+
+[MIT](LICENSE). The sample sites' data comes from other sources with their own terms, listed in [DATA.md](demo/sites/DATA.md).

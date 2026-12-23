@@ -6,7 +6,7 @@
 
 [![Five pi agents finish their websites on the PicsOr wall, then each site is used](docs/demo.gif)](docs/demo.mp4)
 
-**[Watch the full demo](docs/demo.mp4)** (1 min 44 s, with sound). Five real pi agents each turn a plain page into a working website. The captions say where the video is sped up.
+**[Watch the full demo](docs/demo.mp4)** (1 min 44 s, with sound). Five real pi agents each turn a plain page into a working website. The captions say where the video is sped up. The preview above is trimmed and runs faster.
 
 ## What the agents built
 

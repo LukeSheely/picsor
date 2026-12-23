@@ -27,7 +27,7 @@ The [briefs](demo/sites.ts) they were given are in the repository too.
 You need Node 24.12 or newer, on a Mac or Linux.
 
 ```bash
-gh repo clone LukeSheely/picsor
+git clone https://github.com/LukeSheely/picsor.git
 cd picsor
 ./demo.sh
 ```
